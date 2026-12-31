@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Concerns\HasRandomId;
 use App\Models\Polls\Poll;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class Answer extends Model
 {
+    use HasRandomId;
+
     protected $guarded = [];
 
     public function poll(): BelongsTo

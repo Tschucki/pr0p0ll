@@ -10,7 +10,7 @@ caveman: lite
 
 - **Answer** — Konkrete Nutzer-Antwort auf eine Question. Morphs auf AnswerType-Subklasse (BoolAnswer, TextAnswer, …). `app/Models/Answer.php`. Unique-Constraint `(poll_id, question_id, user_id, anonymous_user_id)` — eine Antwort pro Frage pro User.
 - **AnswerType** — Abstract Base für alle Antwort-Subklassen. MorphOne-Relation zu Answer. Instanzen via `question_type.answer_type`-Spalte (Klassennamen-Strings wie `"App\Models\AnswerTypes\BoolAnswer"`). `app/Models/Abstracts/AnswerType.php`.
-- **AnonymousUser** — Pseudo-User für anonyme Beteiligung. Speichert nur Demografie (birthday, nationality, gender, region). `app/Models/AnonymousUser.php`. Erzeugt via `User::createAnonymousUser()`.
+- **AnonymousUser** — Pseudo-User für anonyme Beteiligung. Speichert nur Demografie (Alter, nationality, gender, region) und ggf. `poll_id`. `app/Models/AnonymousUser.php`. Erzeugt via `User::createAnonymousUser()`.
 
 ## B
 

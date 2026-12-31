@@ -261,6 +261,10 @@ class PollResultService
     // Dedupliziert Freitextantworten case-insensitiv, zählt Mehrfachnennungen und sortiert alphabetisch (deutsche Kollation).
     private function groupedTextAnswers(array $aTextAnswers): array
     {
+        // Vor dem Gruppieren sortieren, damit bei mehreren Schreibweisen immer dieselbe angezeigt wird.
+        $collator = new \Collator('de_DE');
+        usort($aTextAnswers, fn (array $a, array $b) => $collator->compare(trim((string) $a['value']), trim((string) $b['value'])));
+
         $aGrouped = [];
         foreach ($aTextAnswers as $answer) {
             $value = trim((string) $answer['value']);
@@ -278,11 +282,7 @@ class PollResultService
             $aGrouped[$key] = ['id' => $answer['id'], 'value' => $value, 'count' => 1];
         }
 
-        $aAnswers = array_values($aGrouped);
-        $collator = new \Collator('de_DE');
-        usort($aAnswers, fn (array $a, array $b) => $collator->compare($a['value'], $b['value']));
-
-        return $aAnswers;
+        return array_values($aGrouped);
     }
 
     private function emptyResult(Question $question): array

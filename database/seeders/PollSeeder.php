@@ -150,7 +150,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -162,7 +162,7 @@ class PollSeeder extends Seeder
                 'anonymous_user_id' => $anonymousUserId,
             ]);
         }
-        $myPoll->participants()->attach($user->getKey());
+        $myPoll->participants()->syncWithoutDetaching([$user->getKey()]);
     }
 
     private function createSingleOptionAnswersForQuestion(Question $question, MyPoll $myPoll): void
@@ -170,7 +170,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -182,7 +182,7 @@ class PollSeeder extends Seeder
                 'anonymous_user_id' => $anonymousUserId,
             ]);
         }
-        $myPoll->participants()->attach($user->getKey());
+        $myPoll->participants()->syncWithoutDetaching([$user->getKey()]);
     }
 
     private function createMultipleOptionAnswersForQuestion(Question $question, MyPoll $myPoll): void
@@ -190,7 +190,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -202,7 +202,7 @@ class PollSeeder extends Seeder
                 'anonymous_user_id' => $anonymousUserId,
             ]);
         }
-        $myPoll->participants()->attach($user->getKey());
+        $myPoll->participants()->syncWithoutDetaching([$user->getKey()]);
     }
 
     private function createBoolAnswersForQuestion(Question $question, MyPoll $myPoll): void
@@ -210,7 +210,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -222,6 +222,6 @@ class PollSeeder extends Seeder
                 'anonymous_user_id' => $anonymousUserId,
             ]);
         }
-        $myPoll->participants()->attach($user->getKey());
+        $myPoll->participants()->syncWithoutDetaching([$user->getKey()]);
     }
 }

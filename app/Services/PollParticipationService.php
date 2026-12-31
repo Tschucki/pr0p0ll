@@ -10,6 +10,7 @@ use App\Models\AnswerTypes\TextAnswer;
 use App\Models\Polls\PublicPoll;
 use App\Models\Question;
 use App\Models\User;
+use Carbon\CarbonInterface;
 use DomainException;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\DB;
@@ -59,10 +60,23 @@ class PollParticipationService
                 // Zuerst die Teilnahme: Der Unique-Key verhindert doppelte Abgaben, bevor Antworten entstehen.
                 $poll->participants()->attach($user->getKey(), ['rating' => $rating]);
 
-                $anonymousUser = $user->createAnonymousUser();
+                $anonymousUser = $user->createAnonymousUser($poll);
+                $textAuthor = null;
 
                 foreach ($aGivenAnswers as $questionId => $answer) {
-                    $this->storeAnswer($aQuestions->get($questionId), $answer, $anonymousUser, $user);
+                    $question = $aQuestions->get($questionId);
+
+                    if ($question->answerType() instanceof TextAnswer) {
+                        // Freitext bleibt für die Moderation mit dem Account verknüpft (siehe FAQ). Das eigene Profil verhindert,
+                        // dass darüber auch die übrigen Antworten zuzuordnen sind.
+                        $textAuthor ??= $user->createAnonymousUser();
+                        $this->storeAnswer($question, $answer, $textAuthor, now(), $user);
+
+                        continue;
+                    }
+
+                    // Der Monat reicht für die Statistik, der genaue Zeitpunkt würde zur Teilnahme des Accounts führen.
+                    $this->storeAnswer($question, $answer, $anonymousUser, now()->startOfMonth());
                 }
             });
         } catch (UniqueConstraintViolationException) {
@@ -70,7 +84,7 @@ class PollParticipationService
         }
     }
 
-    private function storeAnswer(Question $question, mixed $answer, AnonymousUser $anonymousUser, User $user): void
+    private function storeAnswer(Question $question, mixed $answer, AnonymousUser $anonymousUser, CarbonInterface $answeredAt, ?User $user = null): void
     {
         $answerType = $question->answerType();
         $aValues = $answerType instanceof MultipleChoiceAnswer ? array_unique((array) $answer) : [$answer];
@@ -81,10 +95,11 @@ class PollParticipationService
             $question->answers()->create([
                 'answerable_id' => $createdAnswer->getKey(),
                 'answerable_type' => $createdAnswer::class,
-                // Freitext bleibt für die Moderation mit dem Account verknüpft (siehe FAQ).
-                'user_id' => $answerType instanceof TextAnswer ? $user->getKey() : null,
+                'user_id' => $user?->getKey(),
                 'poll_id' => $question->poll_id,
                 'anonymous_user_id' => $anonymousUser->getKey(),
+                'created_at' => $answeredAt,
+                'updated_at' => $answeredAt,
             ]);
         }
     }

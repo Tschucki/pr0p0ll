@@ -40,10 +40,10 @@ it('speichert alle Antworttypen und die Bewertung', function (): void {
 
     expect($this->toggle->answers()->sole()->answerable->answer_value)->toBeFalse()
         ->and($this->radio->answers()->sole()->answerable->answer_value)->toBe('Hawaii')
-        ->and($this->checkbox->answers->map->answerable->pluck('answer_value')->all())->toBe(['A', 'C'])
+        ->and($this->checkbox->answers->map->answerable->pluck('answer_value')->all())->toEqualCanonicalizing(['A', 'C'])
         ->and($this->text->answers()->sole()->user_id)->toBe($this->user->getKey())
         ->and($this->radio->answers()->sole()->user_id)->toBeNull()
-        ->and(AnonymousUser::count())->toBe(1)
+        ->and(AnonymousUser::whereNotNull('poll_id')->count())->toBe(1)
         ->and($this->poll->participants()->sole()->pivot->rating)->toBe(4);
 });
 

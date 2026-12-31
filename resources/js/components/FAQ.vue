@@ -20,10 +20,11 @@ export default {
         brauchst kein eigenes Konto oder Passwort bei pr0p0ll.
       </FaqElement>
       <FaqElement question="Sind meine Antworten anonym?">
-        Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort
-        kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem
-        Account verknüpft, damit Spam und Beleidigungen moderiert werden können.
-        Einsehen kann das nur der Admin.
+        Deine Antworten werden ohne deinen Account gespeichert, nur mit Alter,
+        Geschlecht, Nationalität und Region für die Auswertung. Einzige Ausnahme
+        sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit
+        Spam und Beleidigungen moderiert werden können. Einsehen kann das nur
+        der Admin, und deine übrigen Antworten sind davon getrennt.
       </FaqElement>
       <FaqElement question="Warum fragt ihr nach Alter, Geschlecht und Region?">
         Umfragen können auf eine Zielgruppe begrenzt werden. Ohne diese Angaben

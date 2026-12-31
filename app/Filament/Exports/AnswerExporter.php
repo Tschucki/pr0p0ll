@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Filament\Exports;
 
 use App\Models\Answer;
+use App\Models\AnswerTypes\TextAnswer;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
 use Filament\Actions\Exports\Models\Export;
@@ -23,13 +24,20 @@ class AnswerExporter extends Exporter
             ExportColumn::make('question.title')->label('Question_Title'),
             ExportColumn::make('answerable_type')->label('Answer_Type'),
             ExportColumn::make('answerable.answer_value')->label('Answer_Value'),
-            ExportColumn::make('anonymousUser.id')->label('Participator_ID'),
-            ExportColumn::make('anonymousUser.age')->label('Participator_Age'),
-            ExportColumn::make('anonymousUser.nationality')->label('Participator_Nationality'),
-            ExportColumn::make('anonymousUser.gender')->label('Participator_Gender'),
-            ExportColumn::make('anonymousUser.region')->label('Participator_Region'),
-            ExportColumn::make('created_at')->label('Created_At'),
+            self::participatorColumn('id', 'Participator_ID'),
+            self::participatorColumn('age', 'Participator_Age'),
+            self::participatorColumn('nationality', 'Participator_Nationality'),
+            self::participatorColumn('gender', 'Participator_Gender'),
+            self::participatorColumn('region', 'Participator_Region'),
         ];
+    }
+
+    // Freitexte verraten oft den Autor. Mit Teilnehmerdaten ließen sie sich den übrigen Antworten zuordnen.
+    private static function participatorColumn(string $attribute, string $label): ExportColumn
+    {
+        return ExportColumn::make('anonymousUser.'.$attribute)
+            ->label($label)
+            ->state(fn (Answer $record): mixed => $record->answerable_type === TextAnswer::class ? null : $record->anonymousUser?->{$attribute});
     }
 
     public function getFileName(Export $export): string

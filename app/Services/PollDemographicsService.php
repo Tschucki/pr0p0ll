@@ -34,12 +34,7 @@ class PollDemographicsService
 
     private function participants(): Collection
     {
-        $aIds = $this->poll->answers()
-            ->whereNotNull('anonymous_user_id')
-            ->distinct()
-            ->pluck('anonymous_user_id');
-
-        return AnonymousUser::whereIn('id', $aIds)->get();
+        return AnonymousUser::where('poll_id', $this->poll->getKey())->get();
     }
 
     private function averageAge(Collection $participants): ?float
@@ -105,7 +100,7 @@ class PollDemographicsService
             ->filter(fn (AnonymousUser $user) => filled($user->{$attribute}))
             ->groupBy($attribute)
             ->map(fn (Collection $group, string $value) => $this->row($labelResolver($value), $group->count(), $total))
-            ->sortByDesc('count')
+            ->sortBy([['count', 'desc'], ['label', 'asc']])
             ->take($limit)
             ->values()
             ->all();

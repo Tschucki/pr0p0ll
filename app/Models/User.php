@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Models\Abstracts\Poll as AbstractPoll;
 use App\Models\Polls\Poll;
 use Cog\Contracts\Ban\Bannable as BannableInterface;
 use Cog\Laravel\Ban\Traits\Bannable;
@@ -108,9 +109,15 @@ class User extends Authenticatable implements BannableInterface, FilamentUser, H
         return $this->name;
     }
 
-    public function createAnonymousUser(): AnonymousUser
+    // Mit Umfrage zählt das Profil als deren Teilnehmer, ohne ist es nur für Freitext-Antworten gedacht.
+    public function createAnonymousUser(?AbstractPoll $poll = null): AnonymousUser
     {
-        return AnonymousUser::create($this->getDemographicData());
+        return AnonymousUser::create([
+            ...$this->getDemographicData(),
+            // Nur das Alter übernehmen: Das volle Geburtsdatum würde den Account eindeutig verraten.
+            'birthday' => $this->birthday ? now()->startOfMonth()->subYears((int) $this->birthday->age) : null,
+            'poll_id' => $poll?->getKey(),
+        ]);
     }
 
     public function getDemographicData(): array

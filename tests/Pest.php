@@ -113,6 +113,10 @@ function makeAnon(array $demo = []): AnonymousUser
 function addAnswer(Question $question, mixed $value, ?AnonymousUser $anon = null): Answer
 {
     $anon ??= makeAnon();
+    if ($anon->poll_id === null) {
+        $anon->update(['poll_id' => $question->poll_id]);
+    }
+
     $answerType = $question->answerType()->create(['answer_value' => $value]);
 
     return $question->answers()->create([
