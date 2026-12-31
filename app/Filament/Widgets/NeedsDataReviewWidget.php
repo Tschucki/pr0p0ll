@@ -11,10 +11,12 @@ class NeedsDataReviewWidget extends Widget
 {
     protected string $view = 'filament.widgets.needs-data-review-widget';
 
-    protected int|string|array $columnSpan = 2;
+    protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool
     {
-        return Auth::user()?->canUpdateDemographicData();
+        $user = Auth::user();
+
+        return $user !== null && ! $user->hasCompleteDemographicData() && $user->canUpdateDemographicData();
     }
 }

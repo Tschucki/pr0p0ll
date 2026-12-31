@@ -7,6 +7,7 @@ namespace App\Filament\Resources;
 use App\Enums\ClosesAfter;
 use App\Enums\Gender;
 use App\Enums\Nationality;
+use App\Enums\Region;
 use App\Filament\Resources\MyPollResource\Pages\CreateMyPoll;
 use App\Filament\Resources\MyPollResource\Pages\EditMyPoll;
 use App\Filament\Resources\MyPollResource\Pages\ListMyPolls;
@@ -40,9 +41,9 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Str;
 use Throwable;
@@ -98,11 +99,11 @@ class MyPollResource extends Resource
                         Fieldset::make('target_group_count')->label('Potentielle Teilnehmerzahl')
                             ->schema([Placeholder::make('participants_count')->label('')->content(function (Get $get) {
                                 try {
-                                    return TargetGroupService::calculateTargetGroupFromBuilder($get('target_group')).' Teilnehmer';
+                                    return TargetGroupService::calculateTargetGroupFromBuilder($get('target_group') ?? []).' Teilnehmer';
                                 } catch (Throwable $throwable) {
                                     Log::info($throwable->getMessage());
-                                    Notification::make('target_group_error')->title('Fehler')->body('Beim berechnen der Zielgruppe ist ein Fehler aufgetreten.')->danger()->actions([
-                                        Action::make('target_group_error_action')->label('Melden')->button()->url('https://github.com/pr0p0ll/pr0p0ll/issues/new', true),
+                                    Notification::make('target_group_error')->title('Fehler')->body('Beim Berechnen der Zielgruppe ist ein Fehler aufgetreten.')->danger()->actions([
+                                        Action::make('target_group_error_action')->label('Melden')->button()->url('https://github.com/Tschucki/pr0p0ll/issues/new', true),
                                     ])->send();
                                 }
 
@@ -110,18 +111,21 @@ class MyPollResource extends Resource
                             })]),
                         Placeholder::make('target_group_info1')->label('')->content('Hier kannst du die Zielgruppe definieren, die an der Umfrage teilnehmen darf.')->columnSpanFull(),
                         Builder::make('target_group')->label('Zielgruppen Builder')->blocks([
-                            Block::make('gender')->label('Geschlecht')->schema([
-                                Select::make('gender')->label('')->options(Gender::class)->native(false),
-                            ])->reactive()->maxItems(1)->reactive()->icon('icon-gender')->label('Geschlecht'),
-                            Block::make('min_age')->label('Mindestalter')->schema([
-                                TextInput::make('min_age')->label('')->type('number')->default(0)->minValue(0)->maxValue(99)->required()->default(0),
+                            Block::make('gender')->schema([
+                                Select::make('gender')->hiddenLabel()->options(Gender::class)->native(false)->required(),
+                            ])->maxItems(1)->reactive()->icon('icon-gender')->label('Geschlecht'),
+                            Block::make('min_age')->schema([
+                                TextInput::make('min_age')->hiddenLabel()->numeric()->integer()->default(18)->minValue(0)->maxValue(99)->required(),
                             ])->maxItems(1)->reactive()->icon('icon-crib')->label('Mindestalter'),
-                            Block::make('max_age')->label('Mindestalter')->schema([
-                                TextInput::make('max_age')->label('')->type('number')->default(0)->minValue(0)->maxValue(99)->required()->default(0),
+                            Block::make('max_age')->schema([
+                                TextInput::make('max_age')->hiddenLabel()->numeric()->integer()->default(99)->minValue(1)->maxValue(99)->required(),
                             ])->maxItems(1)->reactive()->icon('icon-elderly-woman')->label('Höchstalter'),
-                            Block::make('nationality')->label('Nationalität')->schema([
-                                Select::make('nationality')->multiple()->label('')->options(Nationality::class)->native(false),
+                            Block::make('nationality')->schema([
+                                Select::make('nationality')->multiple()->hiddenLabel()->options(Nationality::class)->native(false)->required(),
                             ])->maxItems(1)->reactive()->icon('heroicon-o-flag')->label('Nationalität'),
+                            Block::make('region')->schema([
+                                Select::make('region')->multiple()->hiddenLabel()->options(Region::class)->native(false)->required(),
+                            ])->maxItems(1)->reactive()->icon('heroicon-o-map-pin')->label('Region'),
                         ])->blockNumbers(false)->reactive()->reorderable(false),
                     ]),
                     Tab::make('Fragen')->schema([
@@ -207,7 +211,7 @@ class MyPollResource extends Resource
 
                     return 'warning';
                 }),
-                TextColumn::make('closes_at')->label('Ende')->dateTime('d.m.Y H:i')->sortable()->toggleable(),
+                TextColumn::make('closes_at')->label('Ende')->dateTime('d.m.Y H:i')->suffix(' Uhr')->placeholder('–')->sortable()->toggleable(),
                 TextColumn::make('title')->label('Titel')->sortable()->searchable(),
                 TextColumn::make('answers_count')->counts('answers')->label('Anzahl Antworten')->sortable()->toggleable(),
                 TextColumn::make('participants_count')->counts('participants')->label('Anzahl Teilnehmer')->sortable()->toggleable(),
@@ -269,7 +273,7 @@ class MyPollResource extends Resource
                             ->label('Ende der Umfrage')
                             ->icon('heroicon-o-clock')
                             ->state(fn (MyPoll $record): string => $record->isVisibleForPublic()
-                                ? (Carbon::make($record->closes_after)?->diffForHumans() ?? '–')
+                                ? $record->closes_at->timezone(FilamentTimezone::get())->format('d.m.Y H:i').' Uhr'
                                 : ClosesAfter::from($record->closes_after)->getLabel()),
 
                         TextEntry::make('category.title')

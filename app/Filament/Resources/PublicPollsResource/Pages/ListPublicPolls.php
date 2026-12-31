@@ -6,12 +6,10 @@ namespace App\Filament\Resources\PublicPollsResource\Pages;
 
 use App\Filament\Resources\PublicPollsResource;
 use App\Models\Polls\PublicPoll;
-use Auth;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Number;
 
 class ListPublicPolls extends ListRecords
@@ -31,28 +29,13 @@ class ListPublicPolls extends ListRecords
             'offene-umfragen' => Tab::make('Offen')->modifyQueryUsing(function (Builder $query) {
                 $query->whereDoesntHave('participants', function (Builder $query) {
                     $query->where('participant_id', auth()->id());
-                })->where('closes_at', '>', now())->orderBy('closes_at', 'DESC');
-            })->badge(function () {
-                $notParticipatedPolls = PublicPoll::whereDoesntHave('participants', static function (Builder $query) {
-                    $query->where('participant_id', Auth::id());
-                })
-                    ->where('original_content_link', null)
-                    ->where('visible_to_public', true)
-                    ->where('approved', true)
-                    ->where('in_review', false)
-                    ->where('closes_at', '>', now())
-                    ->withoutGlobalScope(SoftDeletingScope::class)
-                    ->get();
-
-                $inTargetGroup = $notParticipatedPolls->filter(fn (PublicPoll $publicPoll) => $publicPoll->userIsWithinTargetGroup(Auth::user()));
-
-                return Number::abbreviate($inTargetGroup->count());
-            }),
+                })->where('closes_at', '>', now())->orderBy('closes_at');
+            })->badge(fn (): string => (string) Number::abbreviate(PublicPollsResource::getOpenPollsForUser()->count())),
 
             'teilgenommen' => Tab::make('Teilgenommen')->modifyQueryUsing(function (Builder $query) {
                 $query->whereHas('participants', function (Builder $query) {
                     $query->where('participant_id', auth()->id());
-                });
+                })->orderBy('closes_at', 'desc');
             })->badge(fn () => PublicPoll::whereHas('participants', static function (Builder $query) {
                 $query->where('participant_id', auth()->id());
             })->count()),

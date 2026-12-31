@@ -28,6 +28,8 @@ class User extends Authenticatable implements BannableInterface, FilamentUser, H
     use HasFactory;
     use Notifiable;
 
+    public const string GENDER_UNKNOWN = 'N/A';
+
     /**
      * The attributes that are mass assignable.
      *
@@ -198,6 +200,11 @@ class User extends Authenticatable implements BannableInterface, FilamentUser, H
         }
 
         return $dLastChange->addMonths(2)->isPast();
+    }
+
+    public function hasCompleteDemographicData(): bool
+    {
+        return collect($this->getDemographicData())->every(fn (mixed $value): bool => filled($value) && $value !== self::GENDER_UNKNOWN);
     }
 
     public function approvedPolls(): HasMany

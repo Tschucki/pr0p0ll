@@ -42,7 +42,8 @@ class PlausibleService
         return Http::baseUrl((string) config('plausible.base_url'))
             ->withToken((string) config('plausible.api_key'))
             ->withQueryParameters(['site_id' => (string) config('plausible.site_id')])
-            ->timeout(150)
+            ->connectTimeout(3)
+            ->timeout(5)
             ->acceptJson();
     }
 
