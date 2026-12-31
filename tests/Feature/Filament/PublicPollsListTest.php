@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 use App\Filament\Resources\PublicPollsResource;
 use App\Filament\Resources\PublicPollsResource\Pages\ListPublicPolls;
+use App\Filament\Widgets\OpenPollsWidget;
+use App\Models\Category;
 use App\Models\Polls\PublicPoll;
 use App\Models\User;
 use Filament\Facades\Filament;
@@ -68,4 +70,32 @@ it('braucht für mehr Umfragen nicht mehr Datenbankabfragen', function (): void 
     }
 
     expect($countQueries())->toBe($withOnePoll);
+});
+
+it('filtert nach Kategorie und bald endenden Umfragen', function (): void {
+    $category = Category::create(['title' => 'Essen', 'enabled' => true]);
+    $food = PublicPoll::find(makeOpenPoll(aAttributes: ['category_id' => $category->getKey()])->getKey());
+    $endsSoon = PublicPoll::find(makeOpenPoll(aAttributes: ['closes_at' => now()->addDay()])->getKey());
+
+    Livewire::test(ListPublicPolls::class)
+        ->filterTable('category_id', [$category->getKey()])
+        ->assertCanSeeTableRecords([$food])
+        ->assertCanNotSeeTableRecords([$endsSoon])
+        ->resetTableFilters()
+        ->filterTable('ends_soon')
+        ->assertCanSeeTableRecords([$endsSoon])
+        ->assertCanNotSeeTableRecords([$food]);
+});
+
+it('zeigt offene Umfragen auf dem Dashboard', function (): void {
+    Livewire::test(OpenPollsWidget::class)->assertSee('Du bist auf dem neuesten Stand');
+    Once::flush();
+
+    $open = PublicPoll::find(makeOpenPoll()->getKey());
+    $foreign = PublicPoll::find(makeOpenPoll(aAttributes: ['target_group' => [['type' => 'gender', 'data' => ['gender' => 'F']]]])->getKey());
+
+    Livewire::test(OpenPollsWidget::class)
+        ->assertCanSeeTableRecords([$open])
+        ->assertCanNotSeeTableRecords([$foreign])
+        ->assertSee("/umfragen/{$open->getKey()}/teilnehmen");
 });

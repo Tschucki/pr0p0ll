@@ -1,13 +1,8 @@
 <x-filament-panels::page>
-    <form wire:submit="save" class="space-y-6">
+    {{-- Das Panel-CSS enthält keine Tailwind-Utilities, daher der Abstand direkt am Element. --}}
+    <form wire:submit="save" style="display: grid; row-gap: 1.5rem">
         {{ $this->form }}
 
-        <div class="fi-form-actions">
-            <div class="fi-form-actions-content flex flex-wrap items-center gap-3">
-                @foreach($this->getFormActions() as $action)
-                    {{ $action }}
-                @endforeach
-            </div>
-        </div>
+        <x-filament::actions :actions="$this->getFormActions()" />
     </form>
 </x-filament-panels::page>

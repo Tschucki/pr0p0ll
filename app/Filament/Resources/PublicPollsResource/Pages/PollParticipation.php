@@ -11,7 +11,7 @@ use App\Services\PollParticipationService;
 use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Forms\Components\Select;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Notifications\Notification;
 use Filament\Pages\Concerns\InteractsWithFormActions;
@@ -21,6 +21,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Facades\FilamentView;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 
 use function Filament\Support\is_app_url;
 
@@ -47,9 +49,26 @@ class PollParticipation extends Page
         return 'An '.'"'.$this->record->title.'"'.' teilnehmen';
     }
 
-    public function getDescription(): ?string
+    public function getSubheading(): string
     {
-        return $this->record->description;
+        $poll = $this->getPoll();
+        $questionCount = $poll->questions->count();
+
+        return implode(' · ', array_filter([
+            $poll->not_anonymous ? 'von '.$poll->user->name : null,
+            $questionCount.' '.($questionCount === 1 ? 'Frage' : 'Fragen'),
+            Number::format($poll->participants()->count(), locale: 'de').' Teilnehmer bisher',
+            'endet '.$poll->closes_at?->diffForHumans(),
+        ]));
+    }
+
+    public function getDescription(): ?Htmlable
+    {
+        if (blank($this->record->description)) {
+            return null;
+        }
+
+        return str($this->record->description)->markdown()->sanitizeHtml()->toHtmlString();
     }
 
     public function mount(int|string $record): void
@@ -68,18 +87,13 @@ class PollParticipation extends Page
         $this->form->fill();
     }
 
-    protected function addRatingToForm(): Select
+    protected function addRatingToForm(): ToggleButtons
     {
-        return Select::make('rating')
+        return ToggleButtons::make('rating')
             ->label('Wie würdest du die Umfrage bewerten?')
-            ->options([
-                1 => '1 / 5',
-                2 => '2 / 5',
-                3 => '3 / 5',
-                4 => '4 / 5',
-                5 => '5 / 5',
-            ])
-            ->native(false);
+            ->helperText('Freiwillig. 1 = schlecht, 5 = super. Der Ersteller sieht nur den Durchschnitt.')
+            ->options([1 => '1', 2 => '2', 3 => '3', 4 => '4', 5 => '5'])
+            ->inline();
     }
 
     public function participate(): void
@@ -109,7 +123,20 @@ class PollParticipation extends Page
 
     public function getSavedNotification(): Notification
     {
-        return Notification::make('saved')->success()->title('Antworten abgegeben')->body('Danke für die Teilnahme mein Süßer');
+        $notification = Notification::make('saved')->success()->title('Antworten abgegeben')->body('Danke für die Teilnahme mein Süßer');
+
+        $nextPoll = PublicPollsResource::getOpenPollsForUser()->first(fn (PublicPoll $poll): bool => $poll->isNot($this->getPoll()));
+
+        if ($nextPoll === null) {
+            return $notification;
+        }
+
+        return $notification->persistent()->actions([
+            Action::make('next_poll')
+                ->button()
+                ->label('Weiter mit "'.Str::limit($nextPoll->title, 40).'"')
+                ->url(PublicPollsResource::getUrl('teilnehmen', ['record' => $nextPoll->getKey()])),
+        ]);
     }
 
     public function getRedirectUrl(): string
