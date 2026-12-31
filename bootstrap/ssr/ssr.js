@@ -1,5 +1,5 @@
-import { createBlock, createCommentVNode, createSSRApp, createTextVNode, createVNode, h, mergeProps, openBlock, resolveComponent, resolveDirective, toDisplayString, unref, useSSRContext, withCtx } from "vue";
-import { ssrGetDirectiveProps, ssrInterpolate, ssrRenderAttr, ssrRenderAttrs, ssrRenderComponent, ssrRenderSlot } from "vue/server-renderer";
+import { createBlock, createSSRApp, createTextVNode, createVNode, h, mergeProps, openBlock, resolveComponent, resolveDirective, toDisplayString, unref, useSSRContext, withCtx } from "vue";
+import { ssrGetDirectiveProps, ssrInterpolate, ssrRenderAttr, ssrRenderAttrs, ssrRenderClass, ssrRenderComponent, ssrRenderList, ssrRenderSlot, ssrRenderStyle } from "vue/server-renderer";
 import { Head, Link, createInertiaApp } from "@inertiajs/vue3";
 import createServer from "@inertiajs/vue3/server";
 import { renderToString } from "@vue/server-renderer";
@@ -22,37 +22,49 @@ var _plugin_vue_export_helper_default = (sfc, props) => {
 	return target;
 };
 // resources/js/components/Container.vue
-var _sfc_main$9 = { name: "Container" };
-function _sfc_ssrRender$3(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+var _sfc_main$12 = { name: "Container" };
+function _sfc_ssrRender$4(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
 	_push(`<div${ssrRenderAttrs(mergeProps({ class: "relative mx-auto max-w-7xl px-6 lg:px-8" }, _attrs))}><div class="mx-auto max-w-2xl lg:max-w-none">`);
 	ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
 	_push(`</div></div>`);
 }
-var _sfc_setup$9 = _sfc_main$9.setup;
-_sfc_main$9.setup = (props, ctx) => {
+var _sfc_setup$12 = _sfc_main$12.setup;
+_sfc_main$12.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/Container.vue");
-	return _sfc_setup$9 ? _sfc_setup$9(props, ctx) : void 0;
+	return _sfc_setup$12 ? _sfc_setup$12(props, ctx) : void 0;
 };
-var Container_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$9, [["ssrRender", _sfc_ssrRender$3]]);
+var Container_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$12, [["ssrRender", _sfc_ssrRender$4]]);
 // resources/js/components/Pr0Button.vue
-var _sfc_main$8 = { name: "Pr0Button" };
-function _sfc_ssrRender$2(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
-	_push(`<button${ssrRenderAttrs(mergeProps({ class: "inline-flex cursor-pointer rounded-lg bg-pr0gramm-500 px-4 py-1.5 text-sm font-semibold text-white transition hover:bg-pr0gramm-500/80" }, _attrs))}>`);
+var _sfc_main$11 = {
+	name: "Pr0Button",
+	props: {
+		href: {
+			type: String,
+			required: true
+		},
+		large: Boolean
+	}
+};
+function _sfc_ssrRender$3(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+	_push(`<a${ssrRenderAttrs(mergeProps({
+		href: $props.href,
+		class: [$props.large ? "px-6 py-3 text-base" : "px-4 py-1.5 text-sm", "inline-flex items-center justify-center rounded-lg bg-pr0gramm-500 font-semibold text-white transition hover:bg-pr0gramm-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-pr0gramm-400"]
+	}, _attrs))}>`);
 	ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
-	_push(`</button>`);
+	_push(`</a>`);
 }
-var _sfc_setup$8 = _sfc_main$8.setup;
-_sfc_main$8.setup = (props, ctx) => {
+var _sfc_setup$11 = _sfc_main$11.setup;
+_sfc_main$11.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/Pr0Button.vue");
-	return _sfc_setup$8 ? _sfc_setup$8(props, ctx) : void 0;
+	return _sfc_setup$11 ? _sfc_setup$11(props, ctx) : void 0;
 };
-var Pr0Button_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$8, [["ssrRender", _sfc_ssrRender$2]]);
+var Pr0Button_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$11, [["ssrRender", _sfc_ssrRender$3]]);
 // resources/assets/imgs/pr0p0ll.png
 var pr0p0ll_default = "/build/assets/pr0p0ll-B9F1rtTo.png";
 // resources/js/components/Header.vue
-var _sfc_main$7 = {
+var _sfc_main$10 = {
 	__name: "Header",
 	__ssrInlineRender: true,
 	setup(__props) {
@@ -78,28 +90,20 @@ var _sfc_main$7 = {
 							_: 1
 						}, _parent, _scopeId));
 						_push(`<div class="flex items-center gap-x-8"${_scopeId}>`);
-						if (!_ctx.$page.props.auth.user?.id) {
-							_push(`<a href="/login"${_scopeId}>`);
-							_push(ssrRenderComponent(Pr0Button_default, null, {
-								default: withCtx((_, _push, _parent, _scopeId) => {
-									if (_push) _push(` Login mit pr0gramm `);
-									else return [createTextVNode(" Login mit pr0gramm ")];
-								}),
-								_: 1
-							}, _parent, _scopeId));
-							_push(`</a>`);
-						} else _push(`<!---->`);
-						if (_ctx.$page.props.auth.user?.id) {
-							_push(`<a href="/login"${_scopeId}>`);
-							_push(ssrRenderComponent(Pr0Button_default, null, {
-								default: withCtx((_, _push, _parent, _scopeId) => {
-									if (_push) _push(` Zu den Umfragen `);
-									else return [createTextVNode(" Zu den Umfragen ")];
-								}),
-								_: 1
-							}, _parent, _scopeId));
-							_push(`</a>`);
-						} else _push(`<!---->`);
+						if (_ctx.$page.props.auth.user?.id) _push(ssrRenderComponent(Pr0Button_default, { href: "/pr0p0ll" }, {
+							default: withCtx((_, _push, _parent, _scopeId) => {
+								if (_push) _push(` Zu den Umfragen `);
+								else return [createTextVNode(" Zu den Umfragen ")];
+							}),
+							_: 1
+						}, _parent, _scopeId));
+						else _push(ssrRenderComponent(Pr0Button_default, { href: "/login" }, {
+							default: withCtx((_, _push, _parent, _scopeId) => {
+								if (_push) _push(` Login mit pr0gramm `);
+								else return [createTextVNode(" Login mit pr0gramm ")];
+							}),
+							_: 1
+						}, _parent, _scopeId));
 						_push(`</div></div>`);
 					} else return [createVNode("div", { class: "flex items-center justify-between" }, [createVNode(unref(Link), {
 						href: "/",
@@ -112,19 +116,19 @@ var _sfc_main$7 = {
 							class: "aspect-square h-10 w-auto sm:h-12"
 						}, null, 8, ["src"]), createTextVNode(" pr0p0ll ")]),
 						_: 1
-					}), createVNode("div", { class: "flex items-center gap-x-8" }, [!_ctx.$page.props.auth.user?.id ? (openBlock(), createBlock("a", {
+					}), createVNode("div", { class: "flex items-center gap-x-8" }, [_ctx.$page.props.auth.user?.id ? (openBlock(), createBlock(Pr0Button_default, {
 						key: 0,
-						href: "/login"
-					}, [createVNode(Pr0Button_default, null, {
-						default: withCtx(() => [createTextVNode(" Login mit pr0gramm ")]),
-						_: 1
-					})])) : createCommentVNode("", true), _ctx.$page.props.auth.user?.id ? (openBlock(), createBlock("a", {
-						key: 1,
-						href: "/login"
-					}, [createVNode(Pr0Button_default, null, {
+						href: "/pr0p0ll"
+					}, {
 						default: withCtx(() => [createTextVNode(" Zu den Umfragen ")]),
 						_: 1
-					})])) : createCommentVNode("", true)])])];
+					})) : (openBlock(), createBlock(Pr0Button_default, {
+						key: 1,
+						href: "/login"
+					}, {
+						default: withCtx(() => [createTextVNode(" Login mit pr0gramm ")]),
+						_: 1
+					}))])])];
 				}),
 				_: 1
 			}, _parent));
@@ -132,31 +136,19 @@ var _sfc_main$7 = {
 		};
 	}
 };
-var _sfc_setup$7 = _sfc_main$7.setup;
-_sfc_main$7.setup = (props, ctx) => {
+var _sfc_setup$10 = _sfc_main$10.setup;
+_sfc_main$10.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/Header.vue");
-	return _sfc_setup$7 ? _sfc_setup$7(props, ctx) : void 0;
+	return _sfc_setup$10 ? _sfc_setup$10(props, ctx) : void 0;
 };
 // resources/js/components/FooterElement.vue
-var _sfc_main$6 = {
+var _sfc_main$9 = {
 	__name: "FooterElement",
 	__ssrInlineRender: true,
 	setup(__props) {
 		return (_ctx, _push, _parent, _attrs) => {
-			const _directive_motion = resolveDirective("motion");
-			_push(`<footer${ssrRenderAttrs(mergeProps({
-				class: "mx-auto mt-24 w-full max-w-7xl px-6 sm:pt-32 lg:px-8 lg:pt-40",
-				initial: {
-					opacity: 0,
-					y: 24
-				},
-				visibleOnce: {
-					opacity: 1,
-					y: 0
-				},
-				delay: 100
-			}, _attrs, ssrGetDirectiveProps(_ctx, _directive_motion)))}><div class="mx-auto max-w-2xl lg:max-w-none"><div style="opacity:1;transform:none;"><div class="grid grid-cols-1 gap-x-8 gap-y-16 lg:grid-cols-2"><nav><ul role="list" class="grid grid-cols-2 gap-8 sm:grid-cols-3"><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Rechtliches </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4">`);
+			_push(`<footer${ssrRenderAttrs(mergeProps({ class: "mx-auto mt-16 w-full max-w-7xl px-6 sm:mt-24 lg:px-8" }, _attrs))}><div class="mx-auto max-w-2xl lg:max-w-none"><div style="opacity:1;transform:none;"><div class="grid grid-cols-1 gap-x-8 gap-y-16 lg:grid-cols-2"><nav><ul role="list" class="grid grid-cols-2 gap-8 sm:grid-cols-3"><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Rechtliches </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4">`);
 			_push(ssrRenderComponent(unref(Link), {
 				class: "transition hover:text-[#f2f5f4]",
 				href: "/impressum"
@@ -178,18 +170,18 @@ var _sfc_main$6 = {
 				}),
 				_: 1
 			}, _parent));
-			_push(`</li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/nutzungsbedingungen">Nutzungsbedingungen</a></li></ul></li><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Hilfe </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/">FAQ</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/">Diskussionen</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/">Auswertungen</a></li></ul></li><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Kontakt </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="https://pr0gramm.com/inbox/messages/PimmelmannJones">PimmelmannJones (pr0gramm)</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="mailto:info@pr0p0ll.com">E-Mail</a></li></ul></li></ul></nav><div class="flex lg:justify-end"><form class="max-w-sm"><h2 class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Lass einen Stern auf GitHub da </h2><p class="mt-4 text-sm text-[#f2f5f4]/80"> Zeige, dass dir das Projekt gefällt und gib dem Repo einen Stern </p><a target="_blank" href="https://github.com/Tschucki/pr0p0ll" class="mt-6 flex aspect-video h-12 w-full items-center justify-center gap-4 rounded-xl bg-pr0gramm-500 font-semibold text-white transition hover:bg-neutral-800 hover:bg-pr0gramm-500/80"><span class="tracking-wide">Liebe teilen</span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"></path></svg></a></form></div></div><div class="mt-24 mb-20 flex flex-wrap items-center justify-between gap-x-6 gap-y-4 pt-12"><a aria-label="Home" href="/" class="flex items-center gap-2 font-medium text-[#f2f5f4]"><img alt="pr0p0ll Logo" title="pr0p0ll Logo"${ssrRenderAttr("src", unref(pr0p0ll_default))} class="aspect-square h-4 w-auto sm:h-8"> pr0p0ll </a><p class="text-sm text-[#f2f5f4]">ԅ(≖‿≖ԅ)</p></div></div></div></footer>`);
+			_push(`</li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/nutzungsbedingungen">Nutzungsbedingungen</a></li></ul></li><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Hilfe </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/#faq">FAQ</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="/#umfragen">Offene Umfragen</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="https://discord.gg/ysgsTmKeye" target="_blank" rel="noopener">Discord</a></li></ul></li><li><div class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Kontakt </div><ul role="list" class="mt-4 text-sm text-[#f2f5f4]/80"><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="https://pr0gramm.com/inbox/messages/PimmelmannJones">PimmelmannJones (pr0gramm)</a></li><li class="mt-4"><a class="transition hover:text-[#f2f5f4]" href="mailto:info@pr0p0ll.com">E-Mail</a></li></ul></li></ul></nav><div class="flex lg:justify-end"><div class="max-w-sm"><h2 class="font-display text-sm font-semibold tracking-wider text-[#f2f5f4]"> Lass einen Stern auf GitHub da </h2><p class="mt-4 text-sm text-[#f2f5f4]/80"> Zeige, dass dir das Projekt gefällt und gib dem Repo einen Stern </p><a target="_blank" href="https://github.com/Tschucki/pr0p0ll" class="mt-6 flex aspect-video h-12 w-full items-center justify-center gap-4 rounded-xl bg-pr0gramm-500 font-semibold text-white transition hover:bg-pr0gramm-600"><span class="tracking-wide">Liebe teilen</span><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-6 w-6"><path stroke-linecap="round" stroke-linejoin="round" d="M11.48 3.499a.562.562 0 0 1 1.04 0l2.125 5.111a.563.563 0 0 0 .475.345l5.518.442c.499.04.701.663.321.988l-4.204 3.602a.563.563 0 0 0-.182.557l1.285 5.385a.562.562 0 0 1-.84.61l-4.725-2.885a.562.562 0 0 0-.586 0L6.982 20.54a.562.562 0 0 1-.84-.61l1.285-5.386a.562.562 0 0 0-.182-.557l-4.204-3.602a.562.562 0 0 1 .321-.988l5.518-.442a.563.563 0 0 0 .475-.345L11.48 3.5Z"></path></svg></a></div></div></div><div class="mt-12 mb-12 flex flex-wrap items-center justify-between gap-x-6 gap-y-4"><a aria-label="Home" href="/" class="flex items-center gap-2 font-medium text-[#f2f5f4]"><img alt="pr0p0ll Logo" title="pr0p0ll Logo"${ssrRenderAttr("src", unref(pr0p0ll_default))} class="aspect-square h-4 w-auto sm:h-8"> pr0p0ll </a><p class="text-sm text-[#f2f5f4]">ԅ(≖‿≖ԅ)</p></div></div></div></footer>`);
 		};
 	}
 };
-var _sfc_setup$6 = _sfc_main$6.setup;
-_sfc_main$6.setup = (props, ctx) => {
+var _sfc_setup$9 = _sfc_main$9.setup;
+_sfc_main$9.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/FooterElement.vue");
-	return _sfc_setup$6 ? _sfc_setup$6(props, ctx) : void 0;
+	return _sfc_setup$9 ? _sfc_setup$9(props, ctx) : void 0;
 };
 // resources/js/Layouts/Layout.vue
-var _sfc_main$5 = {
+var _sfc_main$8 = {
 	__name: "Layout",
 	__ssrInlineRender: true,
 	props: {
@@ -209,24 +201,24 @@ var _sfc_main$5 = {
 				}),
 				_: 1
 			}, _parent));
-			_push(ssrRenderComponent(_sfc_main$7, null, null, _parent));
+			_push(ssrRenderComponent(_sfc_main$10, null, null, _parent));
 			_push(`<div class="relative flex flex-auto overflow-hidden bg-[#161618] pt-14"><div class="relative isolate flex w-full flex-col pt-9"><svg aria-hidden="true" class="absolute inset-x-0 -top-14 -z-10 h-[1000px] w-full [mask-image:linear-gradient(to_bottom_left,white_40%,transparent_50%)] fill-[transparent] stroke-[#f2f5f4]/20"><rect width="100%" height="100%" fill="url(#:rd:)" stroke-width="0"></rect><svg x="50%" y="-96" stroke-width="0" class="overflow-visible"><path transform="translate(64 160)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path><path transform="translate(128 320)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path><path transform="translate(288 480)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path><path transform="translate(512 320)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path><path transform="translate(544 640)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path><path transform="translate(320 800)" d="M45.119 4.5a11.5 11.5 0 0 0-11.277 9.245l-25.6 128C6.82 148.861 12.262 155.5 19.52 155.5h63.366a11.5 11.5 0 0 0 11.277-9.245l25.6-128c1.423-7.116-4.02-13.755-11.277-13.755H45.119Z"></path></svg><defs><pattern id=":rd:" width="96" height="480" x="50%" patternUnits="userSpaceOnUse" patternTransform="translate(0 -96)" fill="none"><path d="M128 0 98.572 147.138A16 16 0 0 1 82.883 160H13.117a16 16 0 0 0-15.69 12.862l-26.855 134.276A16 16 0 0 1-45.117 320H-116M64-160 34.572-12.862A16 16 0 0 1 18.883 0h-69.766a16 16 0 0 0-15.69 12.862l-26.855 134.276A16 16 0 0 1-109.117 160H-180M192 160l-29.428 147.138A15.999 15.999 0 0 1 146.883 320H77.117a16 16 0 0 0-15.69 12.862L34.573 467.138A16 16 0 0 1 18.883 480H-52M-136 480h58.883a16 16 0 0 0 15.69-12.862l26.855-134.276A16 16 0 0 1-18.883 320h69.766a16 16 0 0 0 15.69-12.862l26.855-134.276A16 16 0 0 1 109.117 160H192M-72 640h58.883a16 16 0 0 0 15.69-12.862l26.855-134.276A16 16 0 0 1 45.117 480h69.766a15.999 15.999 0 0 0 15.689-12.862l26.856-134.276A15.999 15.999 0 0 1 173.117 320H256M-200 320h58.883a15.999 15.999 0 0 0 15.689-12.862l26.856-134.276A16 16 0 0 1-82.883 160h69.766a16 16 0 0 0 15.69-12.862L29.427 12.862A16 16 0 0 1 45.117 0H128"></path></pattern></defs></svg><main class="mb-6 w-full flex-auto">`);
 			ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
 			_push(`</main></div></div>`);
-			_push(ssrRenderComponent(_sfc_main$6, null, null, _parent));
+			_push(ssrRenderComponent(_sfc_main$9, null, null, _parent));
 			_push(`</div>`);
 		};
 	}
 };
-var _sfc_setup$5 = _sfc_main$5.setup;
-_sfc_main$5.setup = (props, ctx) => {
+var _sfc_setup$8 = _sfc_main$8.setup;
+_sfc_main$8.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
 	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Layouts/Layout.vue");
-	return _sfc_setup$5 ? _sfc_setup$5(props, ctx) : void 0;
+	return _sfc_setup$8 ? _sfc_setup$8(props, ctx) : void 0;
 };
 // resources/js/Pages/Frontend/Imprint.vue
-var Imprint_exports = /* @__PURE__ */ __exportAll({ default: () => _sfc_main$4 });
-var _sfc_main$4 = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$5, { title: "Impressum - pr0p0ll" }, () => page) }, {
+var Imprint_exports = /* @__PURE__ */ __exportAll({ default: () => _sfc_main$7 });
+var _sfc_main$7 = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$8, { title: "Impressum - pr0p0ll" }, () => page) }, {
 	__name: "Imprint",
 	__ssrInlineRender: true,
 	props: { imprint: String },
@@ -249,310 +241,246 @@ var _sfc_main$4 = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main
 		};
 	}
 });
+var _sfc_setup$7 = _sfc_main$7.setup;
+_sfc_main$7.setup = (props, ctx) => {
+	const ssrContext = useSSRContext();
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Frontend/Imprint.vue");
+	return _sfc_setup$7 ? _sfc_setup$7(props, ctx) : void 0;
+};
+// resources/js/components/FaqElement.vue
+var _sfc_main$6 = {
+	name: "FaqElement",
+	props: { question: String }
+};
+function _sfc_ssrRender$2(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+	_push(`<details${ssrRenderAttrs(mergeProps({ class: "group border-t border-[#f2f5f4]/15 last:border-b" }, _attrs))}><summary class="flex cursor-pointer list-none items-center justify-between gap-6 py-5 text-lg font-medium text-[#f2f5f4] transition hover:text-pr0gramm-400 focus-visible:outline-2 focus-visible:outline-pr0gramm-400 [&amp;::-webkit-details-marker]:hidden">${ssrInterpolate($props.question)} <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-5 w-5 shrink-0 transition group-open:rotate-45"><path stroke-linecap="round" d="M12 5v14M5 12h14"></path></svg></summary><div class="max-w-2xl pb-6 text-[#f2f5f4]/80">`);
+	ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent);
+	_push(`</div></details>`);
+}
+var _sfc_setup$6 = _sfc_main$6.setup;
+_sfc_main$6.setup = (props, ctx) => {
+	const ssrContext = useSSRContext();
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/FaqElement.vue");
+	return _sfc_setup$6 ? _sfc_setup$6(props, ctx) : void 0;
+};
+// resources/js/components/FAQ.vue
+var _sfc_main$5 = {
+	name: "FAQ",
+	components: { FaqElement: /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$6, [["ssrRender", _sfc_ssrRender$2]]) }
+};
+function _sfc_ssrRender$1(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
+	const _component_FaqElement = resolveComponent("FaqElement");
+	_push(`<section${ssrRenderAttrs(mergeProps({
+		id: "faq",
+		class: "grid scroll-mt-10 gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]"
+	}, _attrs))}><h2 class="text-3xl font-medium tracking-tight text-[#f2f5f4] sm:text-4xl"> Häufige Fragen </h2><div>`);
+	_push(ssrRenderComponent(_component_FaqElement, { question: "Was brauche ich, um mitzumachen?" }, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Nur deinen pr0gramm-Account. Du meldest dich direkt über pr0gramm an und brauchst kein eigenes Konto oder Passwort bei pr0p0ll. `);
+			else return [createTextVNode(" Nur deinen pr0gramm-Account. Du meldest dich direkt über pr0gramm an und brauchst kein eigenes Konto oder Passwort bei pr0p0ll. ")];
+		}),
+		_: 1
+	}, _parent));
+	_push(ssrRenderComponent(_component_FaqElement, { question: "Sind meine Antworten anonym?" }, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin. `);
+			else return [createTextVNode(" Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin. ")];
+		}),
+		_: 1
+	}, _parent));
+	_push(ssrRenderComponent(_component_FaqElement, { question: "Warum fragt ihr nach Alter, Geschlecht und Region?" }, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Umfragen können auf eine Zielgruppe begrenzt werden. Ohne diese Angaben kannst du an solchen Umfragen nicht teilnehmen, an allen anderen schon. Ändern kannst du sie alle zwei Monate. `);
+			else return [createTextVNode(" Umfragen können auf eine Zielgruppe begrenzt werden. Ohne diese Angaben kannst du an solchen Umfragen nicht teilnehmen, an allen anderen schon. Ändern kannst du sie alle zwei Monate. ")];
+		}),
+		_: 1
+	}, _parent));
+	_push(ssrRenderComponent(_component_FaqElement, { question: "Wann sehe ich die Ergebnisse?" }, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Sobald die Umfrage beendet und der Beitrag dazu auf pr0gramm veröffentlicht ist. Gibt es keinen Beitrag, sind die Ergebnisse zwei Wochen nach dem Ende auf pr0p0ll sichtbar. `);
+			else return [createTextVNode(" Sobald die Umfrage beendet und der Beitrag dazu auf pr0gramm veröffentlicht ist. Gibt es keinen Beitrag, sind die Ergebnisse zwei Wochen nach dem Ende auf pr0p0ll sichtbar. ")];
+		}),
+		_: 1
+	}, _parent));
+	_push(ssrRenderComponent(_component_FaqElement, { question: "Wird meine Umfrage sofort veröffentlicht?" }, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Nein, das Team schaut kurz drüber. Wird sie abgelehnt, bekommst du eine Begründung, kannst sie überarbeiten und erneut einreichen. `);
+			else return [createTextVNode(" Nein, das Team schaut kurz drüber. Wird sie abgelehnt, bekommst du eine Begründung, kannst sie überarbeiten und erneut einreichen. ")];
+		}),
+		_: 1
+	}, _parent));
+	_push(`</div></section>`);
+}
+var _sfc_setup$5 = _sfc_main$5.setup;
+_sfc_main$5.setup = (props, ctx) => {
+	const ssrContext = useSSRContext();
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/FAQ.vue");
+	return _sfc_setup$5 ? _sfc_setup$5(props, ctx) : void 0;
+};
+var FAQ_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$5, [["ssrRender", _sfc_ssrRender$1]]);
+// resources/js/components/OpenPollList.vue
+var _sfc_main$4 = {
+	__name: "OpenPollList",
+	__ssrInlineRender: true,
+	props: { polls: {
+		type: Array,
+		required: true
+	} },
+	setup(__props) {
+		return (_ctx, _push, _parent, _attrs) => {
+			_push(`<section${ssrRenderAttrs(mergeProps({
+				id: "umfragen",
+				class: "scroll-mt-10"
+			}, _attrs))}><h2 class="text-3xl font-medium tracking-tight text-[#f2f5f4] sm:text-4xl"> Jetzt mitmachen </h2>`);
+			if (__props.polls.length) {
+				_push(`<ul class="mt-8"><!--[-->`);
+				ssrRenderList(__props.polls, (poll) => {
+					_push(`<li class="border-t border-[#f2f5f4]/15 last:border-b"><a${ssrRenderAttr("href", poll.url)} class="group flex items-center justify-between gap-6 py-5 focus-visible:outline-2 focus-visible:outline-pr0gramm-400"><span class="min-w-0"><span class="block text-lg font-medium break-words text-[#f2f5f4] transition group-hover:text-pr0gramm-400">${ssrInterpolate(poll.title)}</span><span class="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-sm text-[#f2f5f4]/70"><span>${ssrInterpolate(poll.category)}</span><span>${ssrInterpolate(poll.questionCount)}</span><span>${ssrInterpolate(poll.participantCount)}</span><span>${ssrInterpolate(poll.endsIn)}</span>`);
+					if (poll.hasTargetGroup) _push(`<span>nur für eine Zielgruppe</span>`);
+					else _push(`<!---->`);
+					_push(`</span></span><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" class="h-6 w-6 shrink-0 text-[#f2f5f4]/70 transition group-hover:translate-x-1 group-hover:text-pr0gramm-400"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12h15m0 0-6-6m6 6-6 6"></path></svg></a></li>`);
+				});
+				_push(`<!--]--></ul>`);
+			} else {
+				_push(`<div class="mt-8 border-y border-[#f2f5f4]/15 py-10"><p class="text-lg text-[#f2f5f4]"> Gerade läuft keine Umfrage. Zeit für deine. </p>`);
+				_push(ssrRenderComponent(Pr0Button_default, {
+					href: "/pr0p0ll/my-polls/create",
+					class: "mt-6"
+				}, {
+					default: withCtx((_, _push, _parent, _scopeId) => {
+						if (_push) _push(` Umfrage erstellen `);
+						else return [createTextVNode(" Umfrage erstellen ")];
+					}),
+					_: 1
+				}, _parent));
+				_push(`</div>`);
+			}
+			_push(`</section>`);
+		};
+	}
+};
 var _sfc_setup$4 = _sfc_main$4.setup;
 _sfc_main$4.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
-	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/Pages/Frontend/Imprint.vue");
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/OpenPollList.vue");
 	return _sfc_setup$4 ? _sfc_setup$4(props, ctx) : void 0;
 };
-// resources/js/components/FeatureBlock.vue
-var _sfc_main$3 = { name: "FeatureBlock" };
-function _sfc_ssrRender$1(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
-	const _directive_motion = resolveDirective("motion");
-	_push(`<div${ssrRenderAttrs(mergeProps({
-		class: "flex",
-		style: {
-			"opacity": "1",
-			"transform": "none"
-		}
-	}, _attrs))}><div${ssrRenderAttrs(mergeProps({
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		hovered: { scale: 1.1 },
-		delay: 100,
-		class: "relative flex w-full flex-col rounded-3xl p-6 ring-1 ring-[#f2f5f4] transition sm:p-8"
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><div class="pointer-events-none font-medium text-[#f2f5f4]">`);
-	ssrRenderSlot(_ctx.$slots, "image", {}, null, _push, _parent);
-	_push(`</div><h2 class="font-display pointer-events-none mt-6 text-2xl font-semibold text-[#f2f5f4]">`);
-	ssrRenderSlot(_ctx.$slots, "feature", {}, null, _push, _parent);
-	_push(`</h2><p class="pointer-events-none mt-4 text-base text-[#f2f5f4]/80">`);
-	ssrRenderSlot(_ctx.$slots, "description", {}, null, _push, _parent);
-	_push(`</p></div></div>`);
-}
+// resources/js/components/PollResult.vue
+var _sfc_main$3 = {
+	__name: "PollResult",
+	__ssrInlineRender: true,
+	props: { result: {
+		type: Object,
+		required: true
+	} },
+	setup(__props) {
+		return (_ctx, _push, _parent, _attrs) => {
+			_push(`<figure${ssrRenderAttrs(mergeProps({ class: "flex flex-col gap-6 rounded-2xl bg-[#1d1d20] p-6 sm:p-8" }, _attrs))}><figcaption><p class="text-sm text-[#f2f5f4]/70"> Zuletzt ausgewertet: ${ssrInterpolate(__props.result.poll)}</p><p class="mt-2 text-2xl font-medium text-balance text-[#f2f5f4]">${ssrInterpolate(__props.result.question)}</p></figcaption><dl class="flex flex-col gap-4"><!--[-->`);
+			ssrRenderList(__props.result.options, (option, index) => {
+				_push(`<div><div class="flex items-baseline justify-between gap-4"><dt class="min-w-0 break-words text-[#f2f5f4]">${ssrInterpolate(option.label)}</dt><dd class="shrink-0 font-semibold text-[#f2f5f4]">${ssrInterpolate(option.formatted)}</dd></div><div class="mt-2 h-4 -skew-x-[11.3deg] rounded-sm bg-[#2b2b30]"><div class="${ssrRenderClass([index === 0 ? "bg-pr0gramm-500" : "bg-[#f2f5f4]/45", "h-full rounded-sm"])}" style="${ssrRenderStyle({ width: `${option.percentage}%` })}"></div></div></div>`);
+			});
+			_push(`<!--]--></dl><p class="text-sm text-[#f2f5f4]/70">${ssrInterpolate(__props.result.participants)} Teilnehmer · <a${ssrRenderAttr("href", __props.result.url)} target="_blank" rel="noopener" class="text-[#f2f5f4] underline decoration-pr0gramm-500 underline-offset-4 transition hover:text-pr0gramm-400">Ganze Auswertung auf pr0gramm</a></p></figure>`);
+		};
+	}
+};
 var _sfc_setup$3 = _sfc_main$3.setup;
 _sfc_main$3.setup = (props, ctx) => {
 	const ssrContext = useSSRContext();
-	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/FeatureBlock.vue");
+	(ssrContext.modules || (ssrContext.modules = /* @__PURE__ */ new Set())).add("resources/js/components/PollResult.vue");
 	return _sfc_setup$3 ? _sfc_setup$3(props, ctx) : void 0;
 };
-var FeatureBlock_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$3, [["ssrRender", _sfc_ssrRender$1]]);
 // resources/js/Pages/Frontend/Landing.vue
 var Landing_exports = /* @__PURE__ */ __exportAll({ default: () => Landing_default });
 var _sfc_main$2 = {
 	name: "Landing",
-	components: { FeatureBlock: FeatureBlock_default },
-	layout: (h, page) => h(_sfc_main$5, {
+	components: {
+		FAQ: FAQ_default,
+		OpenPollList: _sfc_main$4,
+		PollResult: _sfc_main$3,
+		Pr0Button: Pr0Button_default
+	},
+	layout: (h, page) => h(_sfc_main$8, {
 		title: "pr0p0ll - Umfragen für pr0gramm Nutzer",
-		description: "Ein Reboot der alten pr0p0ll-Plattform für pr0gramm-Nutzer, um Umfragen zu erstellen und zu beantworten. Das Projekt ist Open-Source und wird von Tschucki maintaint"
+		description: "Erstelle Umfragen für die pr0gramm-Community, mach bei anderen mit und sieh dir die Ergebnisse an. Kostenlos und Open Source."
 	}, () => page),
 	props: {
 		userCount: String,
-		pollCount: String
+		pollCount: String,
+		answerCount: String,
+		openPolls: {
+			type: Array,
+			default: () => []
+		},
+		latestResult: {
+			type: Object,
+			default: null
+		}
 	},
-	methods: { scrollToFeatures: () => {
-		document.getElementById("aktuelle-features").scrollIntoView({ behavior: "smooth" });
-	} }
+	computed: { aStats() {
+		return [
+			{
+				label: "Umfragen",
+				value: this.pollCount
+			},
+			{
+				label: "Antworten",
+				value: this.answerCount
+			},
+			{
+				label: "Nutzer",
+				value: this.userCount
+			}
+		];
+	} },
+	created() {
+		this.aSteps = [
+			{
+				title: "Fragen zusammenstellen",
+				text: "Einzel- und Mehrfachauswahl, Ja/Nein oder Freitext. In der Vorschau siehst du alles so, wie es die Teilnehmer sehen."
+			},
+			{
+				title: "Zielgruppe wählen",
+				text: "Alle oder nur ein Teil: Alter, Geschlecht, Nationalität und Region. Du siehst sofort, wie viele Nutzer infrage kommen."
+			},
+			{
+				title: "Ergebnisse posten",
+				text: "Nach dem Ende wird aus den Antworten eine fertige Auswertung, die du direkt auf pr0gramm teilen kannst."
+			}
+		];
+	}
 };
 function _sfc_ssrRender(_ctx, _push, _parent, _attrs, $props, $setup, $data, $options) {
-	const _component_FeatureBlock = resolveComponent("FeatureBlock");
-	const _directive_motion = resolveDirective("motion");
-	_push(`<!--[--><div class="mx-auto mt-24 max-w-7xl px-6 sm:mt-32 md:mt-56 lg:px-8"><div class="mx-auto max-w-2xl lg:max-w-none"><div${ssrRenderAttrs(mergeProps({
-		class: "max-w-3xl",
-		initial: {
-			opacity: 0,
-			y: 100
-		},
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 150
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><h1 class="font-display text-5xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-7xl"> pr0p0ll ist zurück! </h1><p class="mt-6 text-xl text-[#f2f5f4]/80"> Ein Reboot der alten pr0p0ll-Plattform für <a href="https://pr0gramm.com">pr0gramm</a>-Nutzer, um Umfragen zu erstellen und zu beantworten. Das Projekt ist komplett Open-Source und ist auf <a href="https://github.com/tschucki/pr0p0ll" target="_blank">GitHub</a> einsehbar </p></div></div><div class="mx-auto mt-16 max-w-7xl lg:px-8"><div class="mx-auto max-w-2xl lg:max-w-none"><div><dl class="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:auto-cols-fr lg:grid-flow-col lg:grid-cols-none"><a${ssrRenderAttrs(mergeProps({
-		href: "https://github.com/Tschucki",
-		target: "_blank",
-		initial: {
-			opacity: 0,
-			y: 100
-		},
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 300
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><div class="relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20" style="opacity:1;transform:none;"><dt class="mt-2 text-base text-[#f2f5f4]/80">Maintainer</dt><dd class="font-display text-3xl font-semibold text-[#f2f5f4] sm:text-4xl"> Tschucki </dd></div></a><div${ssrRenderAttrs(mergeProps({
-		initial: {
-			opacity: 0,
-			y: 100
-		},
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 500,
-		class: "relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20",
-		style: {
-			"opacity": "1",
-			"transform": "none"
-		}
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><dt class="mt-2 text-base text-[#f2f5f4]/80"> Bisher erstelle Umfragen </dt><dd class="font-display text-3xl font-semibold text-[#f2f5f4] sm:text-4xl">${ssrInterpolate($props.pollCount)}</dd></div><div${ssrRenderAttrs(mergeProps({
-		initial: {
-			opacity: 0,
-			y: 100
-		},
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 700,
-		class: "relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20",
-		style: {
-			"opacity": "1",
-			"transform": "none"
-		}
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><dt class="mt-2 text-base text-[#f2f5f4]/80">Aktive Nutzer</dt><dd class="font-display text-3xl font-semibold text-[#f2f5f4] sm:text-4xl">${ssrInterpolate($props.userCount)}</dd></div></dl></div></div></div><div${ssrRenderAttrs(mergeProps({
-		class: "mt-12 hidden cursor-pointer flex-col items-center gap-2 sm:flex",
-		initial: {
-			opacity: 0,
-			y: 100
-		},
-		enter: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 900
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><p class="text-base text-[#f2f5f4]/80">Weiter</p><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="h-8 w-8 text-[#f2f5f4]"><path stroke-linecap="round" stroke-linejoin="round" d="m9 12.75 3 3m0 0 3-3m-3 3v-7.5M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z"></path></svg></div></div><div${ssrRenderAttrs(mergeProps({
-		id: "aktuelle-features",
-		class: "mx-auto max-w-7xl px-6 pt-20 sm:mt-32 sm:py-32 lg:px-8",
-		initial: {
-			opacity: 0,
-			y: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			y: 0,
-			scale: 1
-		},
-		delay: 300
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)))}><div class="mx-auto max-w-2xl lg:max-w-none"><div class="max-w-2xl" style="opacity:1;transform:none;"><h2><span class="font-display block text-4xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-5xl">Aktuelle Features und Neuerungen</span></h2><div class="mt-6 text-xl text-[#f2f5f4]/80"><p> Hier eine kurze Liste an Neuerungen, die das neue pr0p0ll mitbringt. Das Projekt befindet sich in stetiger Entwicklung und ist offen für jegliche Kritik und Hilfe </p></div></div></div></div><div class="mx-auto mt-16 max-w-7xl px-6 lg:px-8"><div class="mx-auto max-w-2xl lg:max-w-none"><div class="grid grid-cols-1 gap-8 lg:grid-cols-3">`);
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 200
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`UI/UX`);
-			else return [createTextVNode("UI/UX")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Form-Builder`);
-			else return [createTextVNode("Form-Builder")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Der Form-Builder ermöglicht es euch, Umfragen mit verschiedenen Fragetypen und Antworttypen zusammenzustellen.<br${_scopeId}><br${_scopeId}>So könnt ihr euch eure Umfragen auch schon vor Veröffentlichung anschauen. `);
-			else return [
-				createTextVNode(" Der Form-Builder ermöglicht es euch, Umfragen mit verschiedenen Fragetypen und Antworttypen zusammenzustellen."),
-				createVNode("br"),
-				createVNode("br"),
-				createTextVNode("So könnt ihr euch eure Umfragen auch schon vor Veröffentlichung anschauen. ")
-			];
+	const _component_Pr0Button = resolveComponent("Pr0Button");
+	const _component_PollResult = resolveComponent("PollResult");
+	const _component_OpenPollList = resolveComponent("OpenPollList");
+	const _component_FAQ = resolveComponent("FAQ");
+	_push(`<div${ssrRenderAttrs(mergeProps({ class: "mx-auto flex max-w-7xl flex-col gap-24 px-6 pt-24 pb-16 sm:gap-32 sm:pt-32 lg:px-8" }, _attrs))}><section class="${ssrRenderClass([{ "lg:grid-cols-[1.1fr_1fr]": $props.latestResult }, "grid items-center gap-x-20 gap-y-16"])}"><div><h1 class="text-5xl font-semibold tracking-tight text-balance text-[#f2f5f4] [font-stretch:115%] sm:text-7xl"> Frag das pr0gramm. </h1><p class="mt-6 max-w-xl text-xl text-pretty text-[#f2f5f4]/80"> Erstelle Umfragen für die Community, mach bei anderen mit und sieh dir an, was wirklich gedacht wird. Kostenlos und <a href="https://github.com/Tschucki/pr0p0ll" target="_blank" rel="noopener" class="text-[#f2f5f4] underline decoration-pr0gramm-500 underline-offset-4 transition hover:text-pr0gramm-400">Open Source</a>. </p><div class="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">`);
+	_push(ssrRenderComponent(_component_Pr0Button, {
+		href: "/pr0p0ll/my-polls/create",
+		large: ""
+	}, {
+		default: withCtx((_, _push, _parent, _scopeId) => {
+			if (_push) _push(` Umfrage erstellen `);
+			else return [createTextVNode(" Umfrage erstellen ")];
 		}),
 		_: 1
 	}, _parent));
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 300
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`UI/UX`);
-			else return [createTextVNode("UI/UX")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Zielgruppen definieren`);
-			else return [createTextVNode("Zielgruppen definieren")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Ihr könnt eure Umfragen nun auch für noch spezifischere Zielgruppen freigeben. Ihr könnt das Geschlecht, das Alter und die Region des pr0gramm-Nutzers definieren, der an eure Umfrage teilnehmen darf. <br${_scopeId}><br${_scopeId}> Man sieht auch wie viele Nutzer in eure Zielgruppe fallen. `);
-			else return [
-				createTextVNode(" Ihr könnt eure Umfragen nun auch für noch spezifischere Zielgruppen freigeben. Ihr könnt das Geschlecht, das Alter und die Region des pr0gramm-Nutzers definieren, der an eure Umfrage teilnehmen darf. "),
-				createVNode("br"),
-				createVNode("br"),
-				createTextVNode(" Man sieht auch wie viele Nutzer in eure Zielgruppe fallen. ")
-			];
-		}),
-		_: 1
-	}, _parent));
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 400
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`UX`);
-			else return [createTextVNode("UX")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`O-Auth`);
-			else return [createTextVNode("O-Auth")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Ihr könnt euch nun direkt mit eurem pr0gramm-Account auf pr0p0ll anmelden. Ihr braucht euch also kein neues Konto bei pr0p0ll anzulegen. `);
-			else return [createTextVNode(" Ihr könnt euch nun direkt mit eurem pr0gramm-Account auf pr0p0ll anmelden. Ihr braucht euch also kein neues Konto bei pr0p0ll anzulegen. ")];
-		}),
-		_: 1
-	}, _parent));
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 450
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`UX`);
-			else return [createTextVNode("UX")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Benachrichtigungen`);
-			else return [createTextVNode("Benachrichtigungen")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Alle Nutzer haben die Möglichkeit Benachrichtigungen für relevante Ereignisse zu aktivieren. So werdet ihr über neue Umfragen, abgeschlossene Umfragen und Antworten auf eure Umfragen benachrichtigt. `);
-			else return [createTextVNode(" Alle Nutzer haben die Möglichkeit Benachrichtigungen für relevante Ereignisse zu aktivieren. So werdet ihr über neue Umfragen, abgeschlossene Umfragen und Antworten auf eure Umfragen benachrichtigt. ")];
-		}),
-		_: 1
-	}, _parent));
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 500
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Nice-To-Haves`);
-			else return [createTextVNode("Nice-To-Haves")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Bewertung von Umfragen`);
-			else return [createTextVNode("Bewertung von Umfragen")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Am Ende einer Umfrage könnt ihr diese bewerten. So können andere Nutzer sehen, wie gut eure Umfrage war und ihr könnt sehen, wie gut eure Umfragen im Vergleich zu anderen Umfragen abgeschnitten haben. `);
-			else return [createTextVNode(" Am Ende einer Umfrage könnt ihr diese bewerten. So können andere Nutzer sehen, wie gut eure Umfrage war und ihr könnt sehen, wie gut eure Umfragen im Vergleich zu anderen Umfragen abgeschnitten haben. ")];
-		}),
-		_: 1
-	}, _parent));
-	_push(ssrRenderComponent(_component_FeatureBlock, mergeProps({
-		initial: {
-			opacity: 0,
-			x: 24
-		},
-		visibleOnce: {
-			opacity: 1,
-			x: 0
-		},
-		delay: 550
-	}, ssrGetDirectiveProps(_ctx, _directive_motion)), {
-		image: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Mehr`);
-			else return [createTextVNode("Mehr")];
-		}),
-		feature: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(`Alle Features`);
-			else return [createTextVNode("Alle Features")];
-		}),
-		description: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Hier findet ihr eine Liste aller Features, die das neue pr0p0ll mitbringt. `);
-			else return [createTextVNode(" Hier findet ihr eine Liste aller Features, die das neue pr0p0ll mitbringt. ")];
-		}),
-		_: 1
-	}, _parent));
-	_push(`</div></div></div><!--]-->`);
+	_push(`<a href="#umfragen" class="font-semibold text-[#f2f5f4] underline decoration-pr0gramm-500 underline-offset-4 transition hover:text-pr0gramm-400">Offene Umfragen ansehen</a></div><dl class="mt-14 flex flex-wrap gap-x-12 gap-y-6"><!--[-->`);
+	ssrRenderList($options.aStats, (stat) => {
+		_push(`<div class="flex flex-col-reverse"><dt class="text-[#f2f5f4]/70">${ssrInterpolate(stat.label)}</dt><dd class="text-3xl font-semibold text-[#f2f5f4] sm:text-4xl">${ssrInterpolate(stat.value)}</dd></div>`);
+	});
+	_push(`<!--]--></dl></div>`);
+	if ($props.latestResult) _push(ssrRenderComponent(_component_PollResult, { result: $props.latestResult }, null, _parent));
+	else _push(`<!---->`);
+	_push(`</section>`);
+	_push(ssrRenderComponent(_component_OpenPollList, { polls: $props.openPolls }, null, _parent));
+	_push(`<section><h2 class="text-3xl font-medium tracking-tight text-[#f2f5f4] sm:text-4xl"> So kommst du zu Antworten </h2><ol class="mt-10 grid gap-x-12 gap-y-10 lg:grid-cols-3"><!--[-->`);
+	ssrRenderList(_ctx.aSteps, (step, index) => {
+		_push(`<li><h3 class="flex items-center gap-4 text-xl font-medium text-[#f2f5f4]"><span class="flex h-9 w-8 shrink-0 -skew-x-[11.3deg] items-center justify-center rounded-md bg-pr0gramm-500 text-base font-semibold text-white"><span class="skew-x-[11.3deg]">${ssrInterpolate(index + 1)}</span></span> ${ssrInterpolate(step.title)}</h3><p class="mt-4 max-w-prose text-[#f2f5f4]/80">${ssrInterpolate(step.text)}</p></li>`);
+	});
+	_push(`<!--]--></ol></section>`);
+	_push(ssrRenderComponent(_component_FAQ, null, null, _parent));
+	_push(`</div>`);
 }
 var _sfc_setup$2 = _sfc_main$2.setup;
 _sfc_main$2.setup = (props, ctx) => {
@@ -563,7 +491,7 @@ _sfc_main$2.setup = (props, ctx) => {
 var Landing_default = /*#__PURE__*/ _plugin_vue_export_helper_default(_sfc_main$2, [["ssrRender", _sfc_ssrRender]]);
 // resources/js/Pages/Frontend/Privacy.vue
 var Privacy_exports = /* @__PURE__ */ __exportAll({ default: () => _sfc_main$1 });
-var _sfc_main$1 = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$5, { title: "Datenschutzerklärung - pr0p0ll" }, () => page) }, {
+var _sfc_main$1 = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$8, { title: "Datenschutzerklärung - pr0p0ll" }, () => page) }, {
 	__name: "Privacy",
 	__ssrInlineRender: true,
 	props: { privacy: String },
@@ -594,7 +522,7 @@ _sfc_main$1.setup = (props, ctx) => {
 };
 // resources/js/Pages/Frontend/Terms.vue
 var Terms_exports = /* @__PURE__ */ __exportAll({ default: () => _sfc_main });
-var _sfc_main = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$5, { title: "Nutzungsbedingungen - pr0p0ll" }, () => page) }, {
+var _sfc_main = /*@__PURE__*/ Object.assign({ layout: (h, page) => h(_sfc_main$8, { title: "Nutzungsbedingungen - pr0p0ll" }, () => page) }, {
 	__name: "Terms",
 	__ssrInlineRender: true,
 	props: { terms: String },

@@ -21,12 +21,10 @@ import pr0p0llImage from '../../assets/imgs/pr0p0ll.png';
             pr0p0ll
           </Link>
           <div class="flex items-center gap-x-8">
-            <a v-if="!$page.props.auth.user?.id" href="/login">
-              <Pr0Button> Login mit pr0gramm </Pr0Button>
-            </a>
-            <a v-if="$page.props.auth.user?.id" href="/login">
-              <Pr0Button> Zu den Umfragen </Pr0Button>
-            </a>
+            <Pr0Button v-if="$page.props.auth.user?.id" href="/pr0p0ll">
+              Zu den Umfragen
+            </Pr0Button>
+            <Pr0Button v-else href="/login"> Login mit pr0gramm </Pr0Button>
           </div>
         </div>
       </Container>

@@ -4,7 +4,7 @@
     "src": "resources/assets/imgs/pr0p0ll.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BotWLagh.css",
+    "file": "assets/app-BcomaTd4.css",
     "name": "app",
     "names": [
       "app.css"
@@ -20,12 +20,12 @@
     "src": "resources/fonts/Mona-Sans.var.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-CT9Tz90o.js",
+    "file": "assets/app-DgJ3WcMs.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-BotWLagh.css"
+      "assets/app-BcomaTd4.css"
     ],
     "assets": [
       "assets/pr0p0ll-B9F1rtTo.png",

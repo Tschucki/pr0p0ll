@@ -8,34 +8,37 @@ export default {
 </script>
 
 <template>
-  <div
+  <section
     id="faq"
-    v-motion
-    class="mx-auto max-w-7xl px-6 pt-20 sm:mt-32 sm:py-32 lg:px-8"
-    :initial="{ opacity: 0, y: 24 }"
-    :visibleOnce="{ opacity: 1, y: 0, scale: 1 }"
-    :delay="300">
-    <div class="mx-auto max-w-2xl lg:max-w-none">
-      <div class="max-w-2xl" style="opacity: 1; transform: none">
-        <h2
-          class="font-display block text-4xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-5xl">
-          FAQ
-        </h2>
-      </div>
+    class="grid scroll-mt-10 gap-x-16 gap-y-8 lg:grid-cols-[1fr_2fr]">
+    <h2 class="text-3xl font-medium tracking-tight text-[#f2f5f4] sm:text-4xl">
+      Häufige Fragen
+    </h2>
+    <div>
+      <FaqElement question="Was brauche ich, um mitzumachen?">
+        Nur deinen pr0gramm-Account. Du meldest dich direkt über pr0gramm an und
+        brauchst kein eigenes Konto oder Passwort bei pr0p0ll.
+      </FaqElement>
+      <FaqElement question="Sind meine Antworten anonym?">
+        Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort
+        kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem
+        Account verknüpft, damit Spam und Beleidigungen moderiert werden können.
+        Einsehen kann das nur der Admin.
+      </FaqElement>
+      <FaqElement question="Warum fragt ihr nach Alter, Geschlecht und Region?">
+        Umfragen können auf eine Zielgruppe begrenzt werden. Ohne diese Angaben
+        kannst du an solchen Umfragen nicht teilnehmen, an allen anderen schon.
+        Ändern kannst du sie alle zwei Monate.
+      </FaqElement>
+      <FaqElement question="Wann sehe ich die Ergebnisse?">
+        Sobald die Umfrage beendet und der Beitrag dazu auf pr0gramm
+        veröffentlicht ist. Gibt es keinen Beitrag, sind die Ergebnisse zwei
+        Wochen nach dem Ende auf pr0p0ll sichtbar.
+      </FaqElement>
+      <FaqElement question="Wird meine Umfrage sofort veröffentlicht?">
+        Nein, das Team schaut kurz drüber. Wird sie abgelehnt, bekommst du eine
+        Begründung, kannst sie überarbeiten und erneut einreichen.
+      </FaqElement>
     </div>
-    <div class="mx-auto mt-8 max-w-7xl lg:px-8">
-      <div class="mx-auto max-w-2xl lg:max-w-none">
-        <div class="grid grid-cols-1 gap-2">
-          <FaqElement :question="'Wie erstelle ich eine Umfrage?'">
-            <p>
-              Um eine Umfrage zu erstellen benötigst du einen Account bei
-              <a href="https://pr0gramm.com">pr0gramm</a>.
-            </p>
-          </FaqElement>
-        </div>
-      </div>
-    </div>
-  </div>
+  </section>
 </template>
-
-<style scoped></style>

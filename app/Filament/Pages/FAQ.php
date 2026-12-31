@@ -49,7 +49,7 @@ class FAQ extends Page
                     ->schema([
                         TextEntry::make('target_group_info')
                             ->hiddenLabel()
-                            ->state('Beim Erstellen einer Umfrage definierst du optional eine Zielgruppe (Geschlecht, Alter, Nationalität). Nur passende Nutzer können teilnehmen. So entstehen aussagekräftigere Ergebnisse für die jeweilige Frage.'),
+                            ->state('Beim Erstellen einer Umfrage definierst du optional eine Zielgruppe (Geschlecht, Alter, Nationalität, Region). Nur passende Nutzer können teilnehmen. So entstehen aussagekräftigere Ergebnisse für die jeweilige Frage.'),
                     ]),
 
                 Section::make('Sind meine Antworten anonym?')
