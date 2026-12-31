@@ -14,12 +14,18 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 
 // Hinterlegt den pr0gramm-Post-Link am Poll und stößt alle Result-Published-Notifications an. Wird vom direkten
-// Post-Pfad (item.id sofort vorhanden) und vom Resolver-Fallback (queueId-Polling) gemeinsam genutzt.
+// Post-Pfad (item.id sofort vorhanden) und vom Resolver-Fallback (queueId-Polling) sowie
+// von der manuellen Verlinkung durch den Ersteller genutzt.
 class ResultPostPublisher
 {
     public function publish(Poll $poll, int $itemId): void
     {
-        $poll->update(['original_content_link' => 'https://pr0gramm.com/new/'.$itemId]);
+        $this->publishLink($poll, 'https://pr0gramm.com/new/'.$itemId);
+    }
+
+    public function publishLink(Poll $poll, string $link): void
+    {
+        $poll->update(['original_content_link' => $link]);
 
         SendResultPublishedTelegramNotification::dispatch($poll);
         SendResultPublishedDiscordNotification::dispatch($poll);

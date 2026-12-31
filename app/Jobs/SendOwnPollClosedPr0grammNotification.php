@@ -7,7 +7,7 @@ namespace App\Jobs;
 use App\Models\NotificationType;
 use App\Models\Polls\Poll;
 use App\Models\User;
-use App\Notifications\Pr0gramm\PollAcceptedPr0grammNotification;
+use App\Notifications\Pr0gramm\OwnPollClosedPr0grammNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -41,7 +41,7 @@ class SendOwnPollClosedPr0grammNotification implements ShouldQueue
     public function handle(): void
     {
         if (in_array('pr0gramm', $this->user->getNotificationRoutesForType(NotificationType::where('identifier', \App\Enums\NotificationType::OWNPOLLHASENDED)->first()), true)) {
-            $this->user->notify(new PollAcceptedPr0grammNotification($this->poll));
+            $this->user->notify(new OwnPollClosedPr0grammNotification($this->poll));
         }
     }
 }

@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Jobs;
 
 use App\Models\Polls\Poll;
-use App\Models\User;
 use App\Notifications\Telegram\NewPollAvailableTelegramNotification;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
@@ -21,11 +20,12 @@ class SendPollAcceptedTelegramNotification implements ShouldBeUnique, ShouldQueu
 
     private Poll $poll;
 
-    private User $user;
-
     public int $tries = 15;
 
     public int $backoff = 120;
+
+    // Falls ein Worker abstürzt, darf der Lock nicht ewig bestehen bleiben.
+    public int $uniqueFor = 3600;
 
     /**
      * Create a new job instance.
@@ -35,11 +35,21 @@ class SendPollAcceptedTelegramNotification implements ShouldBeUnique, ShouldQueu
         $this->poll = $poll;
     }
 
+    // Ohne eigene ID gilt der Lock für alle Umfragen, und eine zweite Freigabe kurz danach geht verloren.
+    public function uniqueId(): string
+    {
+        return (string) $this->poll->getKey();
+    }
+
     /**
      * Execute the job.
      */
     public function handle(): void
     {
+        if (blank(config('services.telegram-bot-api.channel'))) {
+            return;
+        }
+
         Notification::route('telegram', config('services.telegram-bot-api.channel'))->notify(new NewPollAvailableTelegramNotification($this->poll));
     }
 }

@@ -19,6 +19,7 @@ use App\Models\NotificationChannel;
 use App\Models\NotificationType;
 use App\Models\Question;
 use App\Models\User;
+use App\Services\PollOwnerNotifier;
 use App\Services\TargetGroupService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -44,6 +45,8 @@ abstract class Poll extends Model
         'closes_at' => 'datetime',
         'result_post_config' => 'array',
         'result_post_uploaded_at' => 'datetime',
+        'end_notification_sent_at' => 'datetime',
+        'post_reminder_sent_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -158,12 +161,15 @@ abstract class Poll extends Model
             'published_at' => now(),
             'closes_at' => now()->add($this->closes_after),
             'admin_notes' => null,
+            'end_notification_sent_at' => null,
+            'post_reminder_sent_at' => null,
         ]);
         /**
          * @var User $user
          * */
         $user = $this->user;
         $poll = \App\Models\Polls\Poll::find($this->getKey());
+        app(PollOwnerNotifier::class)->approved($poll);
         SendPollAcceptedEmailNotification::dispatch($poll, $user);
         SendPollAcceptedPr0grammNotification::dispatch($poll, $user);
         SendPollPublishedDiscordNotification::dispatch($poll);
@@ -201,6 +207,7 @@ abstract class Poll extends Model
          * */
         $user = $this->user;
         $poll = \App\Models\Polls\Poll::find($this->getKey());
+        app(PollOwnerNotifier::class)->denied($poll);
         SendPollDeclinedEmailNotification::dispatch($poll, $user);
         SendPollDeclinedPr0grammNotification::dispatch($poll, $user);
     }
