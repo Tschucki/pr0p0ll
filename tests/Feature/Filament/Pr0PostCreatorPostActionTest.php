@@ -38,3 +38,27 @@ it('forbids a non-admin poll owner from calling postToPr0gramm', function () {
 
     Queue::assertNothingPushed();
 });
+
+// Regression: Jeder konnte die Post-Konfiguration fremder Umfragen überschreiben, sobald deren Ergebnisse öffentlich waren.
+it('forbids strangers from opening the post creator', function () {
+    $poll = makeClosedPoll();
+
+    Livewire::actingAs(User::factory()->create(['admin' => false]))
+        ->test(Pr0PostCreator::class, ['record' => $poll->getKey()])
+        ->assertForbidden();
+});
+
+it('ignores admin fields submitted by a non-admin owner', function () {
+    $owner = User::factory()->create(['admin' => false]);
+    $poll = makeClosedPoll($owner);
+
+    Livewire::actingAs($owner)
+        ->test(Pr0PostCreator::class, ['record' => $poll->getKey()])
+        ->set('data.title', 'Mein Titel')
+        ->set('data.comment', 'Eingeschleust')
+        ->callAction('save');
+
+    expect($poll->fresh()->result_post_config)
+        ->title->toBe('Mein Titel')
+        ->comment->toBeNull();
+});

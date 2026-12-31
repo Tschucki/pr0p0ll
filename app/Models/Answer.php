@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use App\Models\Polls\MyPoll;
+use App\Models\Polls\Poll;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -17,7 +17,7 @@ class Answer extends Model
 
     public function poll(): BelongsTo
     {
-        return $this->belongsTo(MyPoll::class);
+        return $this->belongsTo(Poll::class);
     }
 
     public function question(): BelongsTo

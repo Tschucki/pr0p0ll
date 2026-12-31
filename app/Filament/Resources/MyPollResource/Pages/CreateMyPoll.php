@@ -6,10 +6,11 @@ namespace App\Filament\Resources\MyPollResource\Pages;
 
 use App\Filament\Resources\MyPollResource;
 use App\Models\Polls\MyPoll;
+use App\Services\PollQuestionSyncService;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\CreateRecord;
+use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 class CreateMyPoll extends CreateRecord
@@ -27,49 +28,23 @@ class CreateMyPoll extends CreateRecord
 
     protected function handleRecordCreation(array $data): Model
     {
-        $poll = [];
-        $questions = $data['questions'];
-        $questions = collect($questions)->map(function (array $question) {
-            return [
-                'title' => $question['data']['title'],
-                'description' => $question['data']['description'],
-                'question_type_id' => $question['data']['question_type_id'],
-                'options' => collect($question['data']['options'] ?? [])->filter(function ($option) {
-                    return $option['title'] !== null;
-                })->map(function ($option) {
-                    return [
-                        'title' => $option['title'],
-                        'helperText' => $option['helperText'],
-                    ];
-                })->toArray(),
-            ];
-        });
+        $questionSync = app(PollQuestionSyncService::class);
+        $aQuestions = $data['questions'];
+        unset($data['questions']);
 
         try {
-            $validatedQuestions = Validator::make($questions->toArray(), [
-                '*.title' => 'required|string',
-                '*.description' => 'nullable|string',
-                '*.question_type_id' => 'required|exists:question_types,id',
-                '*.options' => 'array|present',
-                '*.options.*.title' => 'required|string',
-                '*.options.*.helperText' => 'nullable|string',
-            ])->validated();
-
-            unset($data['questions']);
-
-            /**
-             * @var MyPoll $poll
-             * */
-            $poll = static::getModel()::create($data);
-
-            $poll->questions()->createMany($validatedQuestions);
-
-        } catch (ValidationException $e) {
+            $questionSync->validate($aQuestions);
+        } catch (ValidationException) {
             Notification::make()
                 ->title('Komisch. Beim Validieren deiner Fragen ist ein Fehler aufgetreten.')
                 ->danger()
                 ->send();
+
+            throw new Halt;
         }
+
+        $poll = MyPoll::create($data);
+        $questionSync->sync($poll, $aQuestions);
 
         return $poll;
     }

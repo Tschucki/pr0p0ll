@@ -53,7 +53,7 @@ abstract class Poll extends Model
 
     public function questions(): HasMany
     {
-        return $this->hasMany(Question::class, 'poll_id');
+        return $this->hasMany(Question::class, 'poll_id')->orderBy('position')->orderBy('id');
     }
 
     public function answers(): HasMany
@@ -81,9 +81,9 @@ abstract class Poll extends Model
             $type = $question->questionType;
 
             return [
-                'id' => $question->getKey(),
                 'type' => (string) ($type->getKey()),
                 'data' => [
+                    'id' => $question->getKey(),
                     'question_type_id' => $type->getKey(),
                     'title' => $question->title,
                     'description' => $question->description,
@@ -157,6 +157,7 @@ abstract class Poll extends Model
             'visible_to_public' => true,
             'published_at' => now(),
             'closes_at' => now()->add($this->closes_after),
+            'admin_notes' => null,
         ]);
         /**
          * @var User $user
@@ -192,6 +193,7 @@ abstract class Poll extends Model
             'in_review' => false,
             'visible_to_public' => false,
             'published_at' => null,
+            'closes_at' => null,
             'admin_notes' => $reason,
         ]);
         /**
@@ -215,6 +217,7 @@ abstract class Poll extends Model
             'in_review' => false,
             'visible_to_public' => false,
             'published_at' => null,
+            'closes_at' => null,
             'admin_notes' => $reason,
         ]);
     }

@@ -83,7 +83,7 @@ class PollResults extends Page
         return [
             Action::make('create_post')->label('Pr0-Post erstellen')->button()->url(route('filament.pr0p0ll.resources.umfragen.pr0post', [
                 'record' => $this->getRecord(),
-            ]))->visible(fn (PublicPoll $record) => $record->hasEnded()),
+            ]))->visible(fn (PublicPoll $record) => $record->hasEnded() && PublicPollsResource::canCreateResultPost($record)),
             ExportAction::make('export')
                 ->label('Exportieren')
                 ->button()

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Models\Abstracts\AnswerType;
-use App\Models\Polls\MyPoll;
+use App\Models\Polls\Poll;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -37,7 +37,7 @@ class Question extends Model
 
     public function poll(): BelongsTo
     {
-        return $this->belongsTo(MyPoll::class, 'poll_id', 'id');
+        return $this->belongsTo(Poll::class, 'poll_id', 'id');
     }
 
     public function hasOptions(): bool

@@ -5,11 +5,10 @@ declare(strict_types=1);
 namespace App\Filament\Resources\PublicPollsResource\Pages;
 
 use App\Filament\Resources\PublicPollsResource;
-use App\Models\AnswerTypes\MultipleChoiceAnswer;
-use App\Models\AnswerTypes\TextAnswer;
 use App\Models\Polls\PublicPoll;
-use App\Models\Question;
 use App\Services\PollFormService;
+use App\Services\PollParticipationService;
+use DomainException;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
 use Filament\Forms\Components\Select;
@@ -19,11 +18,9 @@ use Filament\Pages\Concerns\InteractsWithFormActions;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
 use Filament\Schemas\Schema;
-use Filament\Support\Exceptions\Halt;
 use Filament\Support\Facades\FilamentView;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 
 use function Filament\Support\is_app_url;
 
@@ -50,20 +47,24 @@ class PollParticipation extends Page
         return 'An '.'"'.$this->record->title.'"'.' teilnehmen';
     }
 
-    public function getDescription()
+    public function getDescription(): ?string
     {
         return $this->record->description;
     }
 
-    public function mount(int|string $record)
+    public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
-        if ($this->record->hasEnded()) {
-            Notification::make('poll_not_ended')->danger()->title('Umfrage beendet')->body('Die Umfrage ist beendet.')->send();
+        static::authorizeResourceAccess();
 
-            return redirect(PublicPollsResource::getUrl('index'));
+        $blockedReason = app(PollParticipationService::class)->getBlockedReason($this->getPoll(), Auth::user());
+        if ($blockedReason !== null) {
+            Notification::make('participation_not_possible')->warning()->title('Teilnahme nicht möglich')->body($blockedReason)->send();
+            $this->redirect($this->getRedirectUrl());
+
+            return;
         }
-        $this->authorizeAccess();
+
         $this->form->fill();
     }
 
@@ -83,95 +84,27 @@ class PollParticipation extends Page
 
     public function participate(): void
     {
+        $aAnswers = $this->form->getState();
+        $rating = $aAnswers['rating'] ?? null;
+        unset($aAnswers['rating']);
+
         try {
-            $this->callHook('beforeValidate');
-
-            $data = $this->form->getState();
-
-            $anonymousUser = Auth::user()?->createAnonymousUser();
-
-            if (! $anonymousUser) {
-                Notification::make('error')->danger()->title('Fehler beim Speichern')->body('Es konnte kein anonymer User angelegt werden.')->send();
-                throw new Halt('Es konnte kein anonymer User angelegt werden.');
-            }
-
-            $tempData = $this->uniqueKeysArray($data);
-            unset($tempData['rating']);
-            $questionKeys = collect(array_keys($tempData));
-            /**
-             * @var PublicPoll $currentPublicPoll
-             * */
-            $currentPublicPoll = $this->record;
-            $currentPollQuestions = $currentPublicPoll->questions()->pluck('id')->toArray();
-
-            $areAllIdsInCurrentPoll = $questionKeys->diff($currentPollQuestions)->isEmpty();
-
-            if (! $areAllIdsInCurrentPoll) {
-                Notification::make('error')->danger()->title('Das ist ja komisch')->body('Du hast mehr beantwortet, als es Fragen gibt...')->send();
-                throw new Halt('Du hast mehr beantwortet, als es Fragen gibt...');
-            }
-
-            DB::transaction(function () use ($tempData, $anonymousUser) {
-                collect($tempData)->filter(fn ($answer) => $answer !== null)->each(function ($answer, $key) use ($anonymousUser) {
-                    $question = Question::find($key);
-                    if (! $question) {
-                        Notification::make('error')->danger()->title('Fehler beim Speichern')->body("Die Frage mit der ID {$key} konnte nicht gefunden werden.")->send();
-                        DB::rollBack();
-                        throw new Halt("Die Frage mit der ID {$key} konnte nicht gefunden werden.");
-                    }
-
-                    // If answer is array and the answertype is MultipleChoiceAnswer then we need to create multiple answers
-
-                    if (is_array($answer) && $question->answerType() instanceof MultipleChoiceAnswer) {
-                        collect($answer)->each(function ($answer) use ($question, $anonymousUser) {
-                            $answerType = $question->answerType()->create([
-                                'answer_value' => $answer,
-                            ]);
-                            $question->answers()->create([
-                                'answerable_id' => $answerType->id,
-                                'answerable_type' => get_class($answerType),
-                                'user_id' => null,
-                                'poll_id' => $this->getPoll()->getKey(),
-                                'anonymous_user_id' => $anonymousUser->getKey(),
-                            ]);
-                        });
-                    } else {
-                        $user = null;
-                        if ($question->answerType() instanceof TextAnswer) {
-                            $user = Auth::id();
-                        }
-
-                        $answerType = $question->answerType()->create([
-                            'answer_value' => $answer,
-                        ]);
-                        $question->answers()->create([
-                            'answerable_id' => $answerType->id,
-                            'answerable_type' => get_class($answerType),
-                            'user_id' => $user,
-                            'poll_id' => $this->getPoll()->getKey(),
-                            'anonymous_user_id' => $anonymousUser->getKey(),
-                        ]);
-                    }
-                });
-                DB::commit();
-            });
-
-            $this->getPoll()->participants()->attach(Auth::id(), [
-                'rating' => $data['rating'],
-            ]);
-
-            $this->callHook('afterSave');
-        } catch (Halt $exception) {
-            Notification::make('errorWhileSaving')->danger()->title('Fehler beim Speichern')->body($exception->getMessage())->send();
+            app(PollParticipationService::class)->participate(
+                $this->getPoll(),
+                Auth::user(),
+                $aAnswers,
+                $rating === null ? null : (int) $rating,
+            );
+        } catch (DomainException $exception) {
+            Notification::make('error_while_saving')->danger()->title('Antworten nicht gespeichert')->body($exception->getMessage())->send();
 
             return;
         }
 
-        $this->getSavedNotification()?->send();
+        $this->getSavedNotification()->send();
 
-        if ($redirectUrl = $this->getRedirectUrl()) {
-            $this->redirect($redirectUrl, navigate: FilamentView::hasSpaMode() && is_app_url($redirectUrl));
-        }
+        $redirectUrl = $this->getRedirectUrl();
+        $this->redirect($redirectUrl, navigate: FilamentView::hasSpaMode() && is_app_url($redirectUrl));
     }
 
     public function getSavedNotification(): Notification
@@ -195,7 +128,7 @@ class PollParticipation extends Page
             ->statePath('data');
     }
 
-    protected function getPoll(): PublicPoll|int|string
+    protected function getPoll(): PublicPoll
     {
         return $this->record;
     }
@@ -245,24 +178,5 @@ class PollParticipation extends Page
             ->label('Zurück zur Übersicht')
             ->url(route('filament.pr0p0ll.resources.umfragen.index'))
             ->color('gray');
-    }
-
-    protected function authorizeAccess(): void
-    {
-        static::authorizeResourceAccess();
-
-        abort_unless(static::getResource()::canView($this->getRecord()), 403);
-    }
-
-    private function uniqueKeysArray($array): array
-    {
-        $uniqueKeysArray = array_unique(array_keys($array));
-
-        $resultArray = [];
-        foreach ($uniqueKeysArray as $key) {
-            $resultArray[$key] = $array[$key];
-        }
-
-        return $resultArray;
     }
 }
