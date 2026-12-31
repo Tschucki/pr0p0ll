@@ -150,7 +150,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -170,7 +170,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -190,7 +190,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([
@@ -210,7 +210,7 @@ class PollSeeder extends Seeder
 
         foreach (range(1, 10) as $i) {
             $user = User::inRandomOrder()->first();
-            $anonymousUser = $user->createAnonymousUser();
+            $anonymousUser = $user->createAnonymousUser($myPoll);
             $anonymousUserId = $anonymousUser->getKey();
             $question->answers()->create([
                 'answerable_id' => $question->answerType()->create([

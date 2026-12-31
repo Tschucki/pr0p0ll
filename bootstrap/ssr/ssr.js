@@ -283,8 +283,8 @@ function _sfc_ssrRender$1(_ctx, _push, _parent, _attrs, $props, $setup, $data, $
 	}, _parent));
 	_push(ssrRenderComponent(_component_FaqElement, { question: "Sind meine Antworten anonym?" }, {
 		default: withCtx((_, _push, _parent, _scopeId) => {
-			if (_push) _push(` Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin. `);
-			else return [createTextVNode(" Wer eine Umfrage erstellt, sieht nie, von welchem Account eine Antwort kommt. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin. ")];
+			if (_push) _push(` Deine Antworten werden ohne deinen Account gespeichert, nur mit Alter, Geschlecht, Nationalität und Region für die Auswertung. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin, und deine übrigen Antworten sind davon getrennt. `);
+			else return [createTextVNode(" Deine Antworten werden ohne deinen Account gespeichert, nur mit Alter, Geschlecht, Nationalität und Region für die Auswertung. Einzige Ausnahme sind Freitext-Antworten: Die sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Einsehen kann das nur der Admin, und deine übrigen Antworten sind davon getrennt. ")];
 		}),
 		_: 1
 	}, _parent));

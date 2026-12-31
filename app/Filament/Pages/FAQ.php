@@ -59,7 +59,7 @@ class FAQ extends Page
                     ->schema([
                         TextEntry::make('anonymity_info')
                             ->hiddenLabel()
-                            ->state('Antworten werden über einen anonymen Identifier abgelegt. Der Umfrage-Ersteller sieht ausschließlich aggregierte Ergebnisse, nicht deinen Account. Eine Ausnahme bilden Freitext-Antworten — sie werden mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Aber den Account sieht nur PimmelmannJones (Admin). Der Umfragen-Ersteller sieht deinen Account niemals!'),
+                            ->state('Deine Antworten werden ohne deinen Account gespeichert, nur mit Alter, Geschlecht, Nationalität und Region für die Auswertung. Eine Ausnahme bilden Freitext-Antworten: Sie sind mit deinem Account verknüpft, damit Spam und Beleidigungen moderiert werden können. Den Account dazu sieht nur PimmelmannJones (Admin), der Umfragen-Ersteller niemals. Deine übrigen Antworten sind davon getrennt gespeichert. Außerdem wird festgehalten, dass du teilgenommen hast, damit niemand doppelt abstimmt.'),
                     ]),
 
                 Section::make('Wie melde ich einen Fehler oder eine Idee?')

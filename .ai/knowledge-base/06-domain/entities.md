@@ -139,7 +139,7 @@ pr0gramm-authentifizierter Nutzer. Bannable, FilamentUser, MustVerifyEmail.
 - `canAccessPanel(Panel)` — Filament-Access (TODO: aktuell allow-all)
 - `canUpdateDemographicData()` — `last_data_change` > 2 Monate her
 - `getDemographicData()` → Array `[birthday, nationality, gender, region]`
-- `createAnonymousUser()` → erzeugt AnonymousUser aus eigenen Daten
+- `createAnonymousUser(?Poll $poll = null)` → erzeugt AnonymousUser aus eigenen Daten, `birthday` nur auf das Alter genau
 - `getNotificationSettingsForForm()` → nested Array für UI
 - `updateNotificationSettings(array)` → batch `updateOrCreate`
 - `wantsNotification(NotificationChannel, NotificationType)` → bool
@@ -152,7 +152,10 @@ Pseudo-User für anonyme Poll-Beteiligung.
 **File**: `app/Models/AnonymousUser.php`
 
 **Felder**:
-- `id`, `birthday`, `nationality`, `gender`, `region`, `created_at`, `updated_at`
+- `id` (zufällig, nicht fortlaufend), `poll_id` (nullable), `birthday` (nur auf das Alter genau), `nationality`, `gender`, `region`
+- `created_at`/`updated_at` bleiben leer, ein genauer Zeitpunkt würde zum Account führen
+
+**Pro Teilnahme**: ein Profil mit `poll_id` (zählt als Teilnehmer) für alle anonymen Antworten, dazu ein eigenes ohne `poll_id` für Freitexte. Freitexte tragen `user_id` und dürfen nie das Profil der übrigen Antworten teilen.
 
 **Relations**:
 - `answers()` → HasMany Answer

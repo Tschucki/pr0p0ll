@@ -209,7 +209,7 @@ class UserResource extends Resource
                 ]),
 
             Section::make('Antworten')
-                ->description('Alle abgegebenen Antworten dieses Benutzers.')
+                ->description('Nur Freitext-Antworten sind mit dem Account verknüpft.')
                 ->icon('heroicon-o-chat-bubble-left-right')
                 ->collapsible()
                 ->collapsed()
