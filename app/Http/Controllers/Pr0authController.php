@@ -49,7 +49,8 @@ class Pr0authController extends Controller
         Auth::login($user, true);
 
         if (Auth::check()) {
-            return Redirect::route('filament.pr0p0ll.pages.dashboard');
+            // Wer über einen geteilten Umfrage-Link kam, landet nach dem Login wieder dort.
+            return Redirect::intended(route('filament.pr0p0ll.pages.dashboard'));
         }
 
         return $this->redirectToLoginWithError();

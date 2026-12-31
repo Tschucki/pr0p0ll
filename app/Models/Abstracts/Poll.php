@@ -78,6 +78,13 @@ abstract class Poll extends Model
             ]);
     }
 
+    public function getAverageRating(): ?float
+    {
+        $average = $this->participants()->avg('participants_2_polls.rating');
+
+        return $average === null ? null : (float) $average;
+    }
+
     public function getBuilderData(): array
     {
         return $this->questions->map(function (Question $question) {
@@ -150,6 +157,12 @@ abstract class Poll extends Model
             && $this->result_post_uploaded_at === null
             && $this->closes_at !== null
             && Carbon::make($this->closes_at)->lessThanOrEqualTo(now()->subWeeks(2));
+    }
+
+    public function submitForReview(): void
+    {
+        // Das Update löst über den MyPollObserver die Benachrichtigung der Admins aus.
+        $this->update(['in_review' => true]);
     }
 
     public function approve(): void
