@@ -6,7 +6,6 @@ namespace App\Models;
 
 use App\Models\Concerns\HasRandomId;
 use App\Models\Polls\Poll;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -43,53 +42,12 @@ class Answer extends Model
         return $this->belongsTo(AnonymousUser::class);
     }
 
-    public function scopeFilter($query, array $filters): void
+    public function scopeFilter(Builder $query, array $aFilters): void
     {
-        /*$filters = [
-              "nationality" => [],
-              "region" => [],
-              "gender" => null,
-              "min_age" => null,
-              "max_age" => null,
-        ];*/
-        $query->when($filters['nationality'] ?? null, function ($query, $nationality) {
-            $query->where(function (Builder $query) use ($nationality) {
-                $query->whereHas('anonymousUser', function (Builder $query) use ($nationality) {
-                    $query->whereIn('nationality', $nationality);
-                });
-            });
-        });
+        if (array_filter($aFilters) === []) {
+            return;
+        }
 
-        $query->when($filters['region'] ?? null, function ($query, $region) {
-            $query->where(function (Builder $query) use ($region) {
-                $query->whereHas('anonymousUser', function (Builder $query) use ($region) {
-                    $query->whereIn('region', $region);
-                });
-            });
-        });
-
-        $query->when($filters['gender'] ?? null, function ($query, $gender) {
-            $query->where(function (Builder $query) use ($gender) {
-                $query->whereHas('anonymousUser', function (Builder $query) use ($gender) {
-                    $query->where('gender', $gender);
-                });
-            });
-        });
-
-        $query->when($filters['min_age'] ?? null, function ($query, $min_age) {
-            $query->where(function (Builder $query) use ($min_age) {
-                $query->whereHas('anonymousUser', function (Builder $query) use ($min_age) {
-                    $query->whereDate('birthday', '<=', Carbon::now()->subYears($min_age));
-                });
-            });
-        });
-
-        $query->when($filters['max_age'] ?? null, function ($query, $max_age) {
-            $query->where(function (Builder $query) use ($max_age) {
-                $query->whereHas('anonymousUser', function (Builder $query) use ($max_age) {
-                    $query->whereDate('birthday', '>', Carbon::now()->subYears((int) $max_age + 1));
-                });
-            });
-        });
+        $query->whereHas('anonymousUser', fn (Builder $query) => $query->filter($aFilters));
     }
 }

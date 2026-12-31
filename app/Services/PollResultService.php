@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Services;
 
 use App\Models\Abstracts\Poll;
+use App\Models\AnonymousUser;
 use App\Models\Answer;
 use App\Models\AnswerTypes\BoolAnswer;
 use App\Models\AnswerTypes\ColorAnswer;
@@ -24,7 +25,19 @@ use Illuminate\Support\Collection;
 // Baut reine View-Model-Daten für die Auswertung, entkoppelt von Filament und Chart-Libs (screenshot-tauglich).
 class PollResultService
 {
+    // Kleinere Gruppen lassen sich über die Filter zu leicht einzelnen Personen zuordnen.
+    public const int MIN_FILTERED_PARTICIPANTS = 5;
+
     public function __construct(private Poll $poll, private array $aFilters = []) {}
+
+    public function isFilterTooNarrow(): bool
+    {
+        if (array_filter($this->aFilters) === []) {
+            return false;
+        }
+
+        return AnonymousUser::where('poll_id', $this->poll->getKey())->filter($this->aFilters)->count() < self::MIN_FILTERED_PARTICIPANTS;
+    }
 
     public function buildEvaluation(ResultPostConfig $config): array
     {
