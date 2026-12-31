@@ -135,8 +135,9 @@ class PollResults extends Page
         ]);
     }
 
-    // Render-Model mit Default-Config + aktiven Demografie-Filtern.
-    public function getEvaluation(): array
+    // Render-Model mit Default-Config + aktiven Demografie-Filtern. Null, wenn der Filter zu wenige Teilnehmer übrig lässt:
+    // Livewire macht die Methode im Browser aufrufbar, die Prüfung darf also nicht erst in der View passieren.
+    public function getEvaluation(): ?array
     {
         $aFilters = [
             'gender' => $this->gender ?: null,
@@ -146,8 +147,9 @@ class PollResults extends Page
             'max_age' => $this->max_age ?: null,
         ];
 
-        return (new PollResultService($this->record, $aFilters))
-            ->buildEvaluation(ResultPostConfig::default($this->record));
+        $service = new PollResultService($this->record, $aFilters);
+
+        return $service->isFilterTooNarrow() ? null : $service->buildEvaluation(ResultPostConfig::default($this->record));
     }
 
     private function toScalar(mixed $value): ?string
