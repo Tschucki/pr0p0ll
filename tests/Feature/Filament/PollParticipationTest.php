@@ -12,7 +12,7 @@ use Livewire\Livewire;
 
 beforeEach(function () {
     Filament::setCurrentPanel(Filament::getPanel('pr0p0ll'));
-    $this->user = User::factory()->create(['admin' => false]);
+    $this->user = User::factory()->create(['admin' => false, 'birthday' => now()->subYears(30)]);
     $this->poll = makeOpenPoll();
     $this->toggle = addQuestion($this->poll, 'toggle');
     $this->radio = addQuestion($this->poll, 'radio', [['title' => 'Salami'], ['title' => 'Hawaii']]);
