@@ -6,7 +6,9 @@ use App\Filament\Resources\MyPollResource\Pages\CreateMyPoll;
 use App\Models\Polls\MyPoll;
 use App\Models\QuestionType;
 use App\Models\User;
+use App\Notifications\PollNeedsReviewNotification;
 use Filament\Facades\Filament;
+use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 
 beforeEach(function () {
@@ -78,6 +80,42 @@ it('verlangt Titel und mindestens eine Frage', function (): void {
         ->fillForm(['title' => null, 'questions' => []])
         ->call('create')
         ->assertHasFormErrors(['title' => 'required', 'questions' => 'required']);
+
+    expect(MyPoll::withoutGlobalScopes()->count())->toBe(0);
+});
+
+it('speichert und reicht die Umfrage in einem Schritt ein', function (): void {
+    Notification::fake();
+    $admin = User::factory()->create(['admin' => true]);
+
+    Livewire::actingAs($this->user)
+        ->test(CreateMyPoll::class)
+        ->fillForm(['title' => 'Pizza-Umfrage', 'questions' => [questionItem('toggle', 'Schmeckt Pizza?')]])
+        ->call('createAndSubmit')
+        ->assertHasNoFormErrors()
+        ->assertRedirect();
+
+    expect(MyPoll::withoutGlobalScopes()->sole()->isInReview())->toBeTrue();
+    Notification::assertSentTo($admin, PollNeedsReviewNotification::class);
+});
+
+it('reicht unvollständige Umfragen nicht ein', function (): void {
+    Livewire::actingAs($this->user)
+        ->test(CreateMyPoll::class)
+        ->fillForm(['title' => 'Ohne Fragen'])
+        ->call('createAndSubmit')
+        ->assertHasFormErrors(['questions'])
+        ->assertNotNotified('Zur Prüfung freigegeben');
+
+    expect(MyPoll::withoutGlobalScopes()->count())->toBe(0);
+});
+
+it('lehnt doppelte Antwortmöglichkeiten ab', function (): void {
+    Livewire::actingAs($this->user)
+        ->test(CreateMyPoll::class)
+        ->fillForm(['title' => 'Doppelt', 'questions' => [questionItem('radio', 'Welche Pizza?', ['Salami', 'Salami'])]])
+        ->call('create')
+        ->assertHasErrors();
 
     expect(MyPoll::withoutGlobalScopes()->count())->toBe(0);
 });

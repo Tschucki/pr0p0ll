@@ -8,6 +8,7 @@ use App\Enums\ClosesAfter;
 use App\Enums\Gender;
 use App\Enums\Nationality;
 use App\Enums\Region;
+use App\Filament\Actions\DuplicatePollAction;
 use App\Filament\Resources\MyPollResource\Pages\CreateMyPoll;
 use App\Filament\Resources\MyPollResource\Pages\EditMyPoll;
 use App\Filament\Resources\MyPollResource\Pages\ListMyPolls;
@@ -17,6 +18,7 @@ use App\Models\Polls\MyPoll;
 use App\Models\QuestionType;
 use App\Services\TargetGroupService;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Actions\BulkActionGroup;
 use Filament\Actions\DeleteBulkAction;
 use Filament\Actions\EditAction;
@@ -30,7 +32,6 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Infolists\Components\IconEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -45,6 +46,7 @@ use Filament\Support\Facades\FilamentTimezone;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Number;
 use Str;
 use Throwable;
 
@@ -97,9 +99,9 @@ class MyPollResource extends Resource
                     ]),
                     Tab::make('Zielgruppe')->schema([
                         Fieldset::make('target_group_count')->label('Potentielle Teilnehmerzahl')
-                            ->schema([Placeholder::make('participants_count')->label('')->content(function (Get $get) {
+                            ->schema([Placeholder::make('participants_count')->hiddenLabel()->content(function (Get $get) {
                                 try {
-                                    return TargetGroupService::calculateTargetGroupFromBuilder($get('target_group') ?? []).' Teilnehmer';
+                                    return Number::format(TargetGroupService::calculateTargetGroupFromBuilder($get('target_group') ?? []), locale: 'de').' Teilnehmer';
                                 } catch (Throwable $throwable) {
                                     Log::info($throwable->getMessage());
                                     Notification::make('target_group_error')->title('Fehler')->body('Beim Berechnen der Zielgruppe ist ein Fehler aufgetreten.')->danger()->actions([
@@ -109,8 +111,8 @@ class MyPollResource extends Resource
 
                                 return '';
                             })]),
-                        Placeholder::make('target_group_info1')->label('')->content('Hier kannst du die Zielgruppe definieren, die an der Umfrage teilnehmen darf.')->columnSpanFull(),
-                        Builder::make('target_group')->label('Zielgruppen Builder')->blocks([
+                        Placeholder::make('target_group_info1')->hiddenLabel()->content('Hier kannst du die Zielgruppe definieren, die an der Umfrage teilnehmen darf. Ohne Kriterium dürfen alle mitmachen.')->columnSpanFull(),
+                        Builder::make('target_group')->label('Kriterien')->addActionLabel('Kriterium hinzufügen')->blocks([
                             Block::make('gender')->schema([
                                 Select::make('gender')->hiddenLabel()->options(Gender::class)->native(false)->required(),
                             ])->maxItems(1)->reactive()->icon('icon-gender')->label('Geschlecht'),
@@ -126,7 +128,7 @@ class MyPollResource extends Resource
                             Block::make('region')->schema([
                                 Select::make('region')->multiple()->hiddenLabel()->options(Region::class)->native(false)->required(),
                             ])->maxItems(1)->reactive()->icon('heroicon-o-map-pin')->label('Region'),
-                        ])->blockNumbers(false)->reactive()->reorderable(false),
+                        ])->blockNumbers(false)->reactive()->reorderable(false)->addable(fn (?array $state): bool => count($state ?? []) < 5),
                     ]),
                     Tab::make('Fragen')->schema([
                         Builder::make('questions')->afterStateHydrated(function (Builder $component) use ($schema) {
@@ -137,7 +139,7 @@ class MyPollResource extends Resource
                             if ($poll) {
                                 $component->state($poll->getBuilderData());
                             }
-                        })->label('')->required()
+                        })->label('Fragen')->hiddenLabel()->required()->addActionLabel('Frage hinzufügen')->addBetweenActionLabel('Frage dazwischen einfügen')->blockPickerColumns(2)
                             ->blocks(function () {
                                 return QuestionType::active()->get()->map(function (QuestionType $questionType) {
                                     return Block::make((string) $questionType->getKey())->label($questionType->title)->schema([
@@ -147,9 +149,10 @@ class MyPollResource extends Resource
                                         TextInput::make('title')->extraAttributes(['class' => $questionType->getKey().'Input'])->label('Titel')->maxLength(255)->required()->live(true),
                                         Textarea::make('description')->label('Beschreibung')->nullable(),
                                         Repeater::make('options')->label('Auswahlmöglichkeiten')->schema([
-                                            TextInput::make('title')->required()->label('Titel')->maxLength(255),
+                                            // Antworten werden über den Titel zugeordnet, gleiche Titel wären nicht unterscheidbar.
+                                            TextInput::make('title')->required()->distinct()->label('Titel')->maxLength(255),
                                             TextInput::make('helperText')->nullable()->label('Hilfetext')->maxLength(255),
-                                        ])->minItems(2)->reorderable(false)->required()->visible(fn () => $questionType->hasOptions()),
+                                        ])->columns(['md' => 2])->defaultItems(2)->minItems(2)->addActionLabel('Antwort hinzufügen')->required()->visible(fn () => $questionType->hasOptions()),
                                     ])->reactive()->icon($questionType->icon)->label(function (?array $state) use ($questionType): string {
                                         if ($state === null) {
                                             return $questionType->title;
@@ -158,7 +161,7 @@ class MyPollResource extends Resource
                                         return filled($state['title'] ?? null) ? $state['title'].' - '.$questionType->title : $questionType->title;
                                     });
                                 })->toArray();
-                            })->reorderable(false)->collapsible()->collapsed(fn (?MyPoll $record): bool => $record !== null)->reactive()->live(true)->blockNumbers(false),
+                            })->cloneable()->collapsible()->collapsed(fn (?MyPoll $record): bool => $record !== null)->reactive()->live(true)->blockNumbers(false),
                     ]),
                 ])->columnSpanFull(),
             ]);
@@ -168,53 +171,16 @@ class MyPollResource extends Resource
     {
         return $table
             ->columns([
-                TextColumn::make('status')->icon('heroicon-o-cog')->label('Status')->state(function (MyPoll $record) {
-                    if ($record->hasEnded()) {
-                        return 'Beendet';
-                    }
-                    if ($record->isVisibleForPublic()) {
-                        return 'Öffentlich sichtbar';
-                    }
-                    if ($record->isApproved()) {
-                        return 'Genehmigt';
-                    }
-                    if ($record->isInReview()) {
-                        return 'In Überprüfung';
-                    }
-
-                    return 'Entwurf';
-                })->icon(function (MyPoll $record) {
-                    if ($record->hasEnded()) {
-                        return 'heroicon-o-lock-closed';
-                    }
-                    if ($record->isVisibleForPublic()) {
-                        return 'heroicon-o-eye';
-                    }
-                    if ($record->isApproved()) {
-                        return 'heroicon-o-check-circle';
-                    }
-                    if ($record->isInReview()) {
-                        return 'heroicon-o-scale';
-                    }
-
-                    return 'heroicon-o-pencil-square';
-                })->iconColor(function (MyPoll $record) {
-                    if ($record->hasEnded()) {
-                        return 'success';
-                    }
-                    if ($record->isVisibleForPublic()) {
-                        return 'success';
-                    }
-                    if ($record->isApproved()) {
-                        return 'success';
-                    }
-
-                    return 'warning';
-                }),
+                TextColumn::make('title')->label('Titel')->sortable()->searchable()->wrap(),
+                TextColumn::make('status')
+                    ->label('Status')
+                    ->badge()
+                    ->state(fn (MyPoll $record): string => self::getStatus($record)['label'])
+                    ->icon(fn (MyPoll $record): string => self::getStatus($record)['icon'])
+                    ->color(fn (MyPoll $record): string => self::getStatus($record)['color']),
                 TextColumn::make('closes_at')->label('Ende')->dateTime('d.m.Y H:i')->suffix(' Uhr')->placeholder('–')->sortable()->toggleable(),
-                TextColumn::make('title')->label('Titel')->sortable()->searchable(),
-                TextColumn::make('answers_count')->counts('answers')->label('Anzahl Antworten')->sortable()->toggleable(),
-                TextColumn::make('participants_count')->counts('participants')->label('Anzahl Teilnehmer')->sortable()->toggleable(),
+                TextColumn::make('answers_count')->counts('answers')->label('Antworten')->sortable()->toggleable(),
+                TextColumn::make('participants_count')->counts('participants')->label('Teilnehmer')->sortable()->toggleable(),
                 TextColumn::make('updated_at')->dateTime('d.m.Y H:i')->suffix(' Uhr')->label('Änderungsdatum')->sortable()->toggleable()->toggledHiddenByDefault(),
                 TextColumn::make('created_at')->dateTime('d.m.Y H:i')->suffix(' Uhr')->label('Erstelldatum')->sortable()->toggleable()->toggledHiddenByDefault(),
             ])
@@ -225,11 +191,18 @@ class MyPollResource extends Resource
                 Action::make('results')
                     ->visible(fn (MyPoll $record) => $record->visible_to_public === true)
                     ->button()
-                    ->label('Ergebnisse ansehen')
+                    ->label('Ergebnisse')
                     ->url(fn (MyPoll $record) => route('filament.pr0p0ll.resources.umfragen.results', ['record' => $record])),
-                ViewAction::make()->iconButton(),
-                EditAction::make()->iconButton(),
+                ActionGroup::make([
+                    ViewAction::make(),
+                    EditAction::make(),
+                    DuplicatePollAction::make(),
+                ]),
             ])
+            ->defaultSort('created_at', 'desc')
+            ->emptyStateHeading('Noch keine eigenen Umfragen')
+            ->emptyStateDescription('Erstelle deine erste Umfrage und frag die Community.')
+            ->emptyStateIcon('heroicon-o-chart-bar')
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),
@@ -243,7 +216,7 @@ class MyPollResource extends Resource
     {
         return $schema->components([
             Section::make('Nachricht vom pr0p0ll-Team')
-                ->description('Hinweise des Teams zu deiner Umfrage')
+                ->description('Überarbeite deine Umfrage und gib sie danach erneut zur Prüfung frei.')
                 ->icon('heroicon-o-chat-bubble-left-ellipsis')
                 ->collapsible()
                 ->columnSpanFull()
@@ -263,7 +236,14 @@ class MyPollResource extends Resource
                         ->columnSpanFull()
                         ->visible(fn (MyPoll $record): bool => filled($record->description)),
 
-                    Grid::make(['sm' => 1, 'md' => 3])->schema([
+                    Grid::make(['sm' => 2, 'lg' => 4])->schema([
+                        TextEntry::make('status')
+                            ->label('Status')
+                            ->badge()
+                            ->state(fn (MyPoll $record): string => self::getStatus($record)['label'])
+                            ->icon(fn (MyPoll $record): string => self::getStatus($record)['icon'])
+                            ->color(fn (MyPoll $record): string => self::getStatus($record)['color']),
+
                         TextEntry::make('not_anonymous')
                             ->label('Anonymität')
                             ->icon(fn (MyPoll $record): string => $record->not_anonymous ? 'heroicon-o-lock-open' : 'heroicon-o-lock-closed')
@@ -281,6 +261,16 @@ class MyPollResource extends Resource
                             ->icon('heroicon-o-tag')
                             ->placeholder('Keine'),
                     ]),
+
+                    TextEntry::make('share_url')
+                        ->label('Link zum Teilen')
+                        ->icon('heroicon-o-clipboard-document')
+                        ->state(fn (MyPoll $record): string => PublicPollsResource::getUrl('teilnehmen', ['record' => $record->getKey()]))
+                        ->copyable()
+                        ->copyMessage('Link kopiert')
+                        ->helperText('Klick auf den Link, um ihn zu kopieren.')
+                        ->columnSpanFull()
+                        ->visible(fn (MyPoll $record): bool => $record->isVisibleForPublic() && ! $record->hasEnded()),
                 ]),
 
             Section::make('Statistiken')
@@ -303,23 +293,32 @@ class MyPollResource extends Resource
                             ->icon('heroicon-o-question-mark-circle')
                             ->state(fn (MyPoll $record): int => $record->questions()->count()),
 
-                        IconEntry::make('approved')
-                            ->label('Status')
-                            ->icon(fn (MyPoll $record): string => match (true) {
-                                $record->hasEnded() => 'heroicon-o-lock-closed',
-                                $record->isVisibleForPublic() => 'heroicon-o-eye',
-                                $record->isApproved() => 'heroicon-o-check-circle',
-                                $record->isInReview() => 'heroicon-o-scale',
-                                default => 'heroicon-o-pencil-square',
-                            })
-                            ->color(fn (MyPoll $record): string => match (true) {
-                                $record->hasEnded(), $record->isVisibleForPublic(), $record->isApproved() => 'success',
-                                default => 'warning',
-                            }),
+                        TextEntry::make('rating')
+                            ->label('Bewertung')
+                            ->icon('heroicon-o-star')
+                            ->state(fn (MyPoll $record): ?string => ($rating = $record->getAverageRating()) === null
+                                ? null
+                                : Number::format($rating, precision: 1, locale: 'de').' / 5')
+                            ->placeholder('Noch keine'),
                     ]),
                 ])
                 ->visible(fn (MyPoll $record): bool => $record->isApproved()),
         ])->columns(1);
+    }
+
+    /**
+     * @return array{label: string, icon: string, color: string}
+     */
+    public static function getStatus(MyPoll $poll): array
+    {
+        return match (true) {
+            $poll->isVisibleForPublic() && $poll->hasEnded() => ['label' => 'Beendet', 'icon' => 'heroicon-o-lock-closed', 'color' => 'gray'],
+            $poll->isVisibleForPublic() => ['label' => 'Öffentlich sichtbar', 'icon' => 'heroicon-o-eye', 'color' => 'success'],
+            $poll->isApproved() => ['label' => 'Genehmigt', 'icon' => 'heroicon-o-check-circle', 'color' => 'success'],
+            $poll->isInReview() => ['label' => 'In Überprüfung', 'icon' => 'heroicon-o-scale', 'color' => 'info'],
+            filled($poll->admin_notes) => ['label' => 'Abgelehnt', 'icon' => 'heroicon-o-x-circle', 'color' => 'danger'],
+            default => ['label' => 'Entwurf', 'icon' => 'heroicon-o-pencil-square', 'color' => 'warning'],
+        };
     }
 
     public static function getRelations(): array

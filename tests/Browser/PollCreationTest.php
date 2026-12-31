@@ -18,11 +18,11 @@ test('poll creation works', function () {
         $browser->type('textarea#data\.description', 'Tolle Beschreibung');
         $browser->press('Zielgruppe');
         $browser->press('Fragen');
-        $browser->press('Hinzufügen');
+        $browser->press('Frage hinzufügen');
         $browser->press('Ja - Nein');
         $browser->waitFor('li h4');
         $browser->type('li input.fi-input', 'Testfrage?');
-        $browser->press('Erstellen');
+        $browser->press('Als Entwurf speichern');
         $browser->waitFor('h1');
         $browser->assertSee('Meine Umfrage ansehen');
         $browser->assertPathIs('/pr0p0ll/my-polls/2');
