@@ -4,21 +4,28 @@
     "src": "resources/assets/imgs/pr0p0ll.png"
   },
   "resources/css/app.css": {
-    "file": "assets/app-DQC1LJSN.css",
+    "file": "assets/app-BotWLagh.css",
+    "name": "app",
+    "names": [
+      "app.css"
+    ],
     "src": "resources/css/app.css",
-    "isEntry": true
+    "isEntry": true,
+    "assets": [
+      "assets/Mona-Sans.var-DxV4f4eW.woff2"
+    ]
   },
   "resources/fonts/Mona-Sans.var.woff2": {
     "file": "assets/Mona-Sans.var-DxV4f4eW.woff2",
     "src": "resources/fonts/Mona-Sans.var.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-LrOZwhFA.js",
+    "file": "assets/app-CT9Tz90o.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-DQC1LJSN.css"
+      "assets/app-BotWLagh.css"
     ],
     "assets": [
       "assets/pr0p0ll-B9F1rtTo.png",

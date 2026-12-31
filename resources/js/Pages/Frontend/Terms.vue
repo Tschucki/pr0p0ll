@@ -26,14 +26,14 @@ defineOptions({
         :enter="{ opacity: 1, y: 0, scale: 1 }"
         :delay="150">
         <h1
-          class="font-display text-5xl font-medium tracking-tight text-[#f2f5f4] [text-wrap:balance] sm:text-7xl">
+          class="font-display text-5xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-7xl">
           <span class="hidden sm:flex">Nutzungsbedingungen</span>
           <span class="flex sm:hidden">Nutzungs-bedingungen</span>
         </h1>
       </div>
     </div>
     <div
-      class="prose prose-invert mt-16 prose-p:text-[#f2f5f4]/80"
+      class="prose mt-16 prose-invert prose-p:text-[#f2f5f4]/80"
       v-html="terms"></div>
   </div>
 </template>

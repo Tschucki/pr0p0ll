@@ -39,7 +39,7 @@ export default {
         :enter="{ opacity: 1, y: 0, scale: 1 }"
         :delay="150">
         <h1
-          class="font-display text-5xl font-medium tracking-tight text-[#f2f5f4] [text-wrap:balance] sm:text-7xl">
+          class="font-display text-5xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-7xl">
           pr0p0ll ist zurück!
         </h1>
         <p class="mt-6 text-xl text-[#f2f5f4]/80">
@@ -68,7 +68,7 @@ export default {
               :enter="{ opacity: 1, y: 0, scale: 1 }"
               :delay="300">
               <div
-                class="relative flex flex-col-reverse pl-8 before:absolute before:left-0 before:top-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:bottom-0 after:left-0 after:top-8 after:w-px after:bg-[#f2f5f4]/20"
+                class="relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20"
                 style="opacity: 1; transform: none">
                 <dt class="mt-2 text-base text-[#f2f5f4]/80">Maintainer</dt>
                 <dd
@@ -82,7 +82,7 @@ export default {
               :initial="{ opacity: 0, y: 100 }"
               :enter="{ opacity: 1, y: 0, scale: 1 }"
               :delay="500"
-              class="relative flex flex-col-reverse pl-8 before:absolute before:left-0 before:top-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:bottom-0 after:left-0 after:top-8 after:w-px after:bg-[#f2f5f4]/20"
+              class="relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20"
               style="opacity: 1; transform: none">
               <dt class="mt-2 text-base text-[#f2f5f4]/80">
                 Bisher erstelle Umfragen
@@ -97,7 +97,7 @@ export default {
               :initial="{ opacity: 0, y: 100 }"
               :enter="{ opacity: 1, y: 0, scale: 1 }"
               :delay="700"
-              class="relative flex flex-col-reverse pl-8 before:absolute before:left-0 before:top-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:bottom-0 after:left-0 after:top-8 after:w-px after:bg-[#f2f5f4]/20"
+              class="relative flex flex-col-reverse pl-8 before:absolute before:top-0 before:left-0 before:h-6 before:w-px before:bg-[#f2f5f4] after:absolute after:top-8 after:bottom-0 after:left-0 after:w-px after:bg-[#f2f5f4]/20"
               style="opacity: 1; transform: none">
               <dt class="mt-2 text-base text-[#f2f5f4]/80">Aktive Nutzer</dt>
               <dd
@@ -135,7 +135,7 @@ export default {
   <div
     id="aktuelle-features"
     v-motion
-    class="lg:mt-42 mx-auto max-w-7xl px-6 pt-20 sm:mt-32 sm:py-32 lg:px-8"
+    class="mx-auto max-w-7xl px-6 pt-20 sm:mt-32 sm:py-32 lg:px-8"
     :initial="{ opacity: 0, y: 24 }"
     :visibleOnce="{ opacity: 1, y: 0, scale: 1 }"
     :delay="300">
@@ -143,7 +143,7 @@ export default {
       <div class="max-w-2xl" style="opacity: 1; transform: none">
         <h2>
           <span
-            class="font-display block text-4xl font-medium tracking-tight text-[#f2f5f4] [text-wrap:balance] sm:text-5xl"
+            class="font-display block text-4xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-5xl"
             >Aktuelle Features und Neuerungen</span
           >
         </h2>

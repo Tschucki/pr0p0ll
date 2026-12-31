@@ -22,7 +22,7 @@
         "guzzlehttp/guzzle": "^7.2",
         "inertiajs/inertia-laravel": "^3.0",
         "laravel-notification-channels/discord": "^1.5",
-        "laravel-notification-channels/telegram": "^7.0",
+        "laravel-notification-channels/telegram": "^8.0",
         "laravel/framework": "^13.0",
         "laravel/horizon": "^5.30",
         "laravel/nightwatch": "^1.8",

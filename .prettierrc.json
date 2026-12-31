@@ -8,5 +8,6 @@
   "trailingComma": "es5",
   "plugins": [
     "prettier-plugin-tailwindcss"
-  ]
+  ],
+  "tailwindStylesheet": "./resources/css/app.css"
 }
