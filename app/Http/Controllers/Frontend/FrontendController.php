@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Frontend;
 use App\Http\Controllers\Controller;
 use App\Models\Polls\Poll;
 use App\Models\User;
+use App\Services\LandingPageService;
 use Illuminate\Support\Number;
 use Illuminate\Support\Str;
 use Inertia\Inertia;
@@ -14,11 +15,14 @@ use Inertia\Response;
 
 class FrontendController extends Controller
 {
-    public function landing(): Response
+    public function landing(LandingPageService $landingPage): Response
     {
         return Inertia::render('Frontend/Landing', [
             'userCount' => (string) Number::format(number: User::count(), precision: 0, locale: 'de'),
             'pollCount' => (string) Number::format(number: Poll::where('approved', true)->count(), precision: 0, locale: 'de'),
+            'answerCount' => $landingPage->getAnswerCount(),
+            'openPolls' => $landingPage->getOpenPolls(),
+            'latestResult' => $landingPage->getLatestResult(),
         ]);
     }
 
