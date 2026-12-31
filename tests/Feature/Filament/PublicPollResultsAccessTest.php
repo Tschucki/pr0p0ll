@@ -65,3 +65,31 @@ it('returns 403 on the results page for a non-admin when results are not public'
         ->test(PollResults::class, ['record' => $poll->getKey()])
         ->assertForbidden();
 });
+
+// Der Export enthält einzelne Antworten mit Alter, Geschlecht, Nationalität und Region.
+it('offers the export only to the owner and admins', function (string $viewer, bool $isVisible) {
+    $owner = User::factory()->create(['admin' => false]);
+    $poll = makeClosedPoll($owner);
+    $user = match ($viewer) {
+        'owner' => $owner,
+        'admin' => User::factory()->create(['admin' => true]),
+        'stranger' => User::factory()->create(['admin' => false]),
+    };
+
+    $page = Livewire::actingAs($user)->test(PollResults::class, ['record' => $poll->getKey()])->assertOk();
+
+    if ($isVisible) {
+        $page->assertActionVisible('export');
+
+        return;
+    }
+
+    // Auch ein direkter Aufruf am Button vorbei darf nichts auslösen.
+    $page->assertActionHidden('export')
+        ->call('mountAction', 'export')
+        ->assertSet('mountedActions', []);
+})->with([
+    'owner' => ['owner', true],
+    'admin' => ['admin', true],
+    'stranger' => ['stranger', false],
+]);
