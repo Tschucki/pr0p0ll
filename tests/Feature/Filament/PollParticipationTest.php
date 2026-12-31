@@ -99,3 +99,30 @@ it('leitet mit Hinweis zur Übersicht, wenn keine Teilnahme möglich ist', funct
     'beendet' => [fn ($test) => $test->travel(4)->weeks()],
     'außerhalb der Zielgruppe' => [fn ($test) => $test->poll->update(['target_group' => [['type' => 'min_age', 'data' => ['min_age' => 99]]]])],
 ]);
+
+it('zeigt Eckdaten und die Beschreibung als bereinigtes Markdown', function (): void {
+    $this->poll->update(['description' => '**Wichtig** <script>alert(1)</script>']);
+
+    participationForm($this->user, $this->poll->getKey())
+        ->assertSeeHtml('<strong>Wichtig</strong>')
+        ->assertDontSeeHtml('<script>alert(1)</script>')
+        ->assertSee('von '.$this->poll->user->name)
+        ->assertSee('4 Fragen');
+});
+
+it('verrät den Ersteller anonymer Umfragen nicht', function (): void {
+    $this->poll->update(['not_anonymous' => false]);
+
+    participationForm($this->user, $this->poll->getKey())->assertDontSee($this->poll->user->name);
+});
+
+it('schlägt nach der Teilnahme die nächste offene Umfrage vor', function (): void {
+    $next = makeOpenPoll(aAttributes: ['title' => 'Die nächste Umfrage']);
+    $aAnswers = [(string) $this->toggle->getKey() => '1'];
+
+    $component = participationForm($this->user, $this->poll->getKey())->fillForm($aAnswers)->call('participate')->assertNotified('Antworten abgegeben');
+    $notification = $component->instance()->getSavedNotification()->toArray();
+
+    expect($notification['actions'][0]['url'])->toEndWith("/umfragen/{$next->getKey()}/teilnehmen")
+        ->and($notification['actions'][0]['label'])->toContain('Die nächste Umfrage');
+});

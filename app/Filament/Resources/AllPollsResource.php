@@ -39,6 +39,18 @@ class AllPollsResource extends Resource
         return Auth::user()->isAdmin();
     }
 
+    public static function getNavigationBadge(): ?string
+    {
+        $inReviewCount = Poll::where('in_review', true)->count();
+
+        return $inReviewCount === 0 ? null : (string) $inReviewCount;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Umfragen in Prüfung';
+    }
+
     public static function table(Table $table): Table
     {
         return $table

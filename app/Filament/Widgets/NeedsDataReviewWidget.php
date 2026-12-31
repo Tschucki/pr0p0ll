@@ -11,6 +11,8 @@ class NeedsDataReviewWidget extends Widget
 {
     protected string $view = 'filament.widgets.needs-data-review-widget';
 
+    protected static ?int $sort = -2;
+
     protected int|string|array $columnSpan = 'full';
 
     public static function canView(): bool

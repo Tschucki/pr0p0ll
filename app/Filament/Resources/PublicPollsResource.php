@@ -21,6 +21,7 @@ use Filament\Support\Enums\TextSize;
 use Filament\Tables\Columns\Layout\Split;
 use Filament\Tables\Columns\Layout\Stack;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
@@ -93,7 +94,7 @@ class PublicPollsResource extends Resource
                         TextColumn::make('closes_at')
                             ->label('Endet')
                             ->icon('heroicon-o-clock')
-                            ->color('gray')
+                            ->color(fn (PublicPoll $record): string => ! $record->hasEnded() && $record->closes_at->lessThan(now()->addDays(2)) ? 'warning' : 'gray')
                             ->state(fn (PublicPoll $record): string => $record->hasEnded()
                                 ? 'Geschlossen'
                                 : $record->closes_at->diffForHumans()),
@@ -147,6 +148,15 @@ class PublicPollsResource extends Resource
                     ->disabled(fn (PublicPoll $record) => $record->has_participated || ! $record->userIsWithinTargetGroup(Auth::user()) || $record->hasEnded()),
             ])
             ->filters([
+                SelectFilter::make('category_id')
+                    ->label('Kategorie')
+                    ->relationship('category', 'title', fn (Builder $query) => $query->where('enabled', true))
+                    ->multiple()
+                    ->preload(),
+                Filter::make('ends_soon')
+                    ->label('Endet in den nächsten 3 Tagen')
+                    ->toggle()
+                    ->query(fn (Builder $query) => $query->whereBetween('closes_at', [now(), now()->addDays(3)])),
                 SelectFilter::make('in_target_group')
                     ->label('Zielgruppe')
                     ->options([
@@ -188,7 +198,9 @@ class PublicPollsResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) Number::abbreviate(self::getOpenPollsForUser()->count());
+        $openPollCount = self::getOpenPollsForUser()->count();
+
+        return $openPollCount === 0 ? null : (string) Number::abbreviate($openPollCount);
     }
 
     /**
