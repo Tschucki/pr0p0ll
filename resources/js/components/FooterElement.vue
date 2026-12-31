@@ -51,7 +51,9 @@ import { Link } from '@inertiajs/vue3';
                     >
                   </li>
                   <li class="mt-4">
-                    <a class="transition hover:text-[#f2f5f4]" href="/#umfragen"
+                    <a
+                      class="transition hover:text-[#f2f5f4]"
+                      href="/pr0p0ll/umfragen"
                       >Offene Umfragen</a
                     >
                   </li>

@@ -1,13 +1,13 @@
 <script>
 import Layout from '../../Layouts/Layout.vue';
 import FAQ from '../../components/FAQ.vue';
-import OpenPollList from '../../components/OpenPollList.vue';
+import ExampleQuestions from '../../components/ExampleQuestions.vue';
 import PollResult from '../../components/PollResult.vue';
 import Pr0Button from '../../components/Pr0Button.vue';
 
 export default {
   name: 'Landing',
-  components: { FAQ, OpenPollList, PollResult, Pr0Button },
+  components: { ExampleQuestions, FAQ, PollResult, Pr0Button },
   layout: (h, page) =>
     h(
       Layout,
@@ -22,10 +22,14 @@ export default {
     userCount: String,
     pollCount: String,
     answerCount: String,
-    openPolls: { type: Array, default: () => [] },
-    latestResult: { type: Object, default: null },
+    openPollCount: { type: Number, default: 0 },
   },
   computed: {
+    openPollsLabel() {
+      return this.openPollCount === 1
+        ? '1 offene Umfrage ansehen'
+        : `${this.openPollCount} offene Umfragen ansehen`;
+    },
     aStats() {
       return [
         { label: 'Umfragen', value: this.pollCount },
@@ -35,6 +39,12 @@ export default {
     },
   },
   created() {
+    this.aExampleOptions = [
+      { label: 'Schwarz', percentage: 46 },
+      { label: 'Mit Milch', percentage: 31 },
+      { label: 'Gar nicht', percentage: 14 },
+      { label: 'Mit Milch und Zucker', percentage: 9 },
+    ];
     this.aSteps = [
       {
         title: 'Fragen zusammenstellen',
@@ -57,8 +67,7 @@ export default {
   <div
     class="mx-auto flex max-w-7xl flex-col gap-24 px-6 pt-24 pb-16 sm:gap-32 sm:pt-32 lg:px-8">
     <section
-      class="grid items-center gap-x-20 gap-y-16"
-      :class="{ 'lg:grid-cols-[1.1fr_1fr]': latestResult }">
+      class="grid items-center gap-x-20 gap-y-16 lg:grid-cols-[1.1fr_1fr]">
       <div>
         <h1
           class="text-5xl font-semibold tracking-tight text-balance text-[#f2f5f4] [font-stretch:115%] sm:text-7xl">
@@ -80,9 +89,10 @@ export default {
             Umfrage erstellen
           </Pr0Button>
           <a
-            href="#umfragen"
+            v-if="openPollCount > 0"
+            href="/pr0p0ll/umfragen"
             class="font-semibold text-[#f2f5f4] underline decoration-pr0gramm-500 underline-offset-4 transition hover:text-pr0gramm-400"
-            >Offene Umfragen ansehen</a
+            >{{ openPollsLabel }}</a
           >
         </div>
         <dl class="mt-14 flex flex-wrap gap-x-12 gap-y-6">
@@ -97,10 +107,12 @@ export default {
           </div>
         </dl>
       </div>
-      <PollResult v-if="latestResult" :result="latestResult" />
+      <PollResult
+        question="Wie trinkst du deinen Kaffee?"
+        :options="aExampleOptions" />
     </section>
 
-    <OpenPollList :polls="openPolls" />
+    <ExampleQuestions />
 
     <section>
       <h2
