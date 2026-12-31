@@ -26,6 +26,9 @@
   "resources/js/components/Container.vue": [
     "/build/assets/pr0p0ll-B9F1rtTo.png"
   ],
+  "resources/js/components/ExampleQuestions.vue": [
+    "/build/assets/pr0p0ll-B9F1rtTo.png"
+  ],
   "resources/js/components/FAQ.vue": [
     "/build/assets/pr0p0ll-B9F1rtTo.png"
   ],
@@ -36,9 +39,6 @@
     "/build/assets/pr0p0ll-B9F1rtTo.png"
   ],
   "resources/js/components/Header.vue": [
-    "/build/assets/pr0p0ll-B9F1rtTo.png"
-  ],
-  "resources/js/components/OpenPollList.vue": [
     "/build/assets/pr0p0ll-B9F1rtTo.png"
   ],
   "resources/js/components/PollResult.vue": [
