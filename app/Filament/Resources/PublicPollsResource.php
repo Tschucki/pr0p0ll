@@ -217,6 +217,14 @@ class PublicPollsResource extends Resource
         return false;
     }
 
+    // Die Post-Konfiguration landet im automatischen pr0gramm-Post und gehört deshalb nur Ersteller und Admins.
+    public static function canCreateResultPost(PublicPoll $poll): bool
+    {
+        $user = Auth::user();
+
+        return $user !== null && ($user->isAdmin() || $user->getKey() === $poll->user_id);
+    }
+
     public static function getPages(): array
     {
         return [

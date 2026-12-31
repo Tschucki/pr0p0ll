@@ -137,6 +137,7 @@ class MyPollResource extends Resource
                             ->blocks(function () {
                                 return QuestionType::active()->get()->map(function (QuestionType $questionType) {
                                     return Block::make((string) $questionType->getKey())->label($questionType->title)->schema([
+                                        Hidden::make('id'),
                                         Hidden::make('question_type_id')->default($questionType->getKey()),
                                         Hidden::make('uuid')->default(Str::uuid()->toString()),
                                         TextInput::make('title')->extraAttributes(['class' => $questionType->getKey().'Input'])->label('Titel')->maxLength(255)->required()->live(true),

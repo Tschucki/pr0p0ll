@@ -55,6 +55,38 @@ function makeClosedPoll(?User $owner = null, bool $resultsPublic = true): MyPoll
     ]);
 }
 
+function makeOpenPoll(?User $owner = null, array $aAttributes = []): MyPoll
+{
+    ensureQuestionTypes();
+    $owner ??= User::factory()->create();
+
+    return MyPoll::create([
+        'title' => 'Offene Umfrage',
+        'description' => 'Beschreibung',
+        'user_id' => $owner->getKey(),
+        'closes_after' => '+3 weeks',
+        'published_at' => now()->subDay(),
+        'closes_at' => now()->subDay()->addWeeks(3),
+        'in_review' => false,
+        'approved' => true,
+        'visible_to_public' => true,
+        'not_anonymous' => true,
+        ...$aAttributes,
+    ]);
+}
+
+function makeDraftPoll(?User $owner = null, array $aAttributes = []): MyPoll
+{
+    return makeOpenPoll($owner, [
+        'title' => 'Entwurf',
+        'published_at' => null,
+        'closes_at' => null,
+        'approved' => false,
+        'visible_to_public' => false,
+        ...$aAttributes,
+    ]);
+}
+
 function addQuestion(MyPoll $poll, string $component, array $aOptions = []): Question
 {
     $type = QuestionType::where('component', $component)->firstOrFail();

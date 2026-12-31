@@ -11,7 +11,6 @@ use Filament\Forms\Components\Placeholder;
 use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\HtmlString;
 
 class PollPreviewAction
 {
@@ -27,7 +26,7 @@ class PollPreviewAction
 
             if ($fullPreview) {
                 $preview[] = Placeholder::make('Titel')->content($record->title);
-                $preview[] = Placeholder::make('Beschreibung')->content(fn () => new HtmlString('<div class="prose dark:prose-invert">'.$record->description.'</div>'))->visible(fn () => (bool) $record->description);
+                $preview[] = Placeholder::make('Beschreibung')->content(fn () => str($record->description)->markdown()->sanitizeHtml()->toHtmlString())->visible(fn () => (bool) $record->description);
             }
 
             $preview[] = Section::make('Fragen')->schema(function () use ($record) {

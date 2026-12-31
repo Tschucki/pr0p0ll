@@ -12,13 +12,19 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Laravel\Socialite\Facades\Socialite;
 use Str;
+use Throwable;
 
 class Pr0authController extends Controller
 {
     public function callback(): RedirectResponse
     {
-        $driver = Socialite::driver('pr0gramm');
-        $user = $driver->user();
+        try {
+            $user = Socialite::driver('pr0gramm')->user();
+        } catch (Throwable $exception) {
+            report($exception);
+
+            return $this->redirectToLoginWithError();
+        }
 
         /* $user->user => [
             "name" => string,
@@ -46,7 +52,16 @@ class Pr0authController extends Controller
             return Redirect::route('filament.pr0p0ll.pages.dashboard');
         }
 
-        Notification::make('Login failed')->title('Hä. Komisch')->body('Irgendwas ist schief gelaufen.')->send()->warning();
+        return $this->redirectToLoginWithError();
+    }
+
+    private function redirectToLoginWithError(): RedirectResponse
+    {
+        Notification::make('login_failed')
+            ->danger()
+            ->title('Anmeldung fehlgeschlagen')
+            ->body('Bei der Anmeldung über pr0gramm ist etwas schiefgelaufen. Bitte versuche es erneut.')
+            ->send();
 
         return Redirect::route('filament.pr0p0ll.auth.login');
     }

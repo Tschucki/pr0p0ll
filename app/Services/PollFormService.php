@@ -27,24 +27,6 @@ class PollFormService
         $this->poll = $poll;
     }
 
-    public function getBuilderData(): array
-    {
-        return $this->poll->questions->map(function (Question $question) {
-            $type = $question->questionType;
-
-            return [
-                'id' => $question->getKey(),
-                'type' => (string) ($type->getKey()),
-                'data' => [
-                    'question_type_id' => $type->getKey(),
-                    'title' => $question->title,
-                    'description' => $question->description,
-                    'options' => $question->options,
-                ],
-            ];
-        })->toArray();
-    }
-
     public function buildForm(): array
     {
         $form = [];

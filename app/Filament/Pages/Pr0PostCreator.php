@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Filament\Pages;
 
-use App\Filament\Resources\MyPollResource;
 use App\Filament\Resources\PublicPollsResource;
 use App\Jobs\GenerateResultPostScreenshot;
 use App\Jobs\PostPollResultToPr0gramm;
@@ -50,17 +49,19 @@ class Pr0PostCreator extends Page
         return static::$title;
     }
 
-    public function mount(int|string $record)
+    public function mount(int|string $record): void
     {
         $this->record = $this->resolveRecord($record);
+        $this->authorizeAccess();
 
         if (! $this->record->hasEnded()) {
             Notification::make('poll_not_ended')->danger()->title('Umfrage noch nicht beendet')->body('Die Umfrage ist noch nicht beendet.')->send();
+            $this->redirect(PublicPollsResource::getUrl('results', ['record' => $this->record]));
 
-            return redirect(MyPollResource::getUrl('view', ['record' => $this->record]));
+            return;
         }
+
         $this->participants = $this->record->participants()->count();
-        $this->authorizeAccess();
         $this->fillForm();
     }
 
@@ -68,7 +69,7 @@ class Pr0PostCreator extends Page
     {
         static::authorizeResourceAccess();
 
-        abort_unless(static::getResource()::canViewResults($this->getRecord()), 403);
+        abort_unless(PublicPollsResource::canCreateResultPost($this->getRecord()), 403);
     }
 
     protected function getHeaderActions(): array
@@ -78,7 +79,7 @@ class Pr0PostCreator extends Page
                 ->label('Konfiguration speichern')
                 ->icon('heroicon-o-check')
                 ->action(function (): void {
-                    $config = ResultPostConfig::fromFlatForm($this->data, $this->record);
+                    $config = $this->getConfigFromForm();
                     $this->record->update(['result_post_config' => $config->toArray()]);
                     Notification::make('config_saved')->success()->title('Gespeichert')->body('Deine Auswertungs-Konfiguration wurde gespeichert.')->send();
                 }),
@@ -86,7 +87,7 @@ class Pr0PostCreator extends Page
                 ->label('Bild generieren')
                 ->icon('heroicon-o-photo')
                 ->action(function (): void {
-                    $config = ResultPostConfig::fromFlatForm($this->data, $this->record);
+                    $config = $this->getConfigFromForm();
                     GenerateResultPostScreenshot::dispatch($this->record, Auth::user(), $config->toArray());
 
                     Notification::make('screenshot_queued')
@@ -218,6 +219,19 @@ class Pr0PostCreator extends Page
             ->title('Wird auf pr0gramm gepostet')
             ->body('Die Auswertung wird im Hintergrund veröffentlicht. Der Post-Link wird danach automatisch bei der Umfrage hinterlegt.')
             ->send();
+    }
+
+    // Tags und Kommentar sind Admin-Felder. Manipulierte Werte aus dem Client-State anderer User werden verworfen.
+    private function getConfigFromForm(): ResultPostConfig
+    {
+        $aForm = $this->data ?? [];
+
+        if (! Auth::user()?->isAdmin()) {
+            $aForm['tags'] = $this->record->result_post_config['tags'] ?? null;
+            $aForm['comment'] = $this->record->result_post_config['comment'] ?? null;
+        }
+
+        return ResultPostConfig::fromFlatForm($aForm, $this->record);
     }
 
     // Render-Model für die Live-Vorschau aus dem aktuellen Form-State.
