@@ -43,6 +43,11 @@ class Pr0p0llPanelProvider extends PanelProvider
 
         FilamentView::registerRenderHook(
             PanelsRenderHook::HEAD_END,
+            static fn (): View => view('filament.header.plausible'),
+        );
+
+        FilamentView::registerRenderHook(
+            PanelsRenderHook::HEAD_END,
             static fn (): HtmlString => new HtmlString(<<<'HTML'
                 <style>
                     .fi-sidebar, .fi-main, .fi-main-ctn { background-color: #161618 !important; }

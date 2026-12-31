@@ -20,7 +20,7 @@ defineProps({
       <div class="relative isolate flex w-full flex-col pt-9">
         <svg
           aria-hidden="true"
-          class="absolute inset-x-0 -top-14 -z-10 h-[1000px] w-full fill-[transparent] stroke-[#f2f5f4]/20 [mask-image:linear-gradient(to_bottom_left,white_40%,transparent_50%)]">
+          class="absolute inset-x-0 -top-14 -z-10 h-[1000px] w-full [mask-image:linear-gradient(to_bottom_left,white_40%,transparent_50%)] fill-[transparent] stroke-[#f2f5f4]/20">
           <rect
             width="100%"
             height="100%"

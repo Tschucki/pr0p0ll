@@ -1,6 +1,8 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import 'tailwindcss' source(none);
+@plugin '@tailwindcss/typography';
+
+@source '../js';
+@source '../views/app.blade.php';
 
 @font-face {
   font-family: 'Mona Sans';
@@ -9,4 +11,21 @@
     url('../fonts/Mona-Sans.var.woff2') format('woff2-variations');
   font-weight: 200 900;
   font-stretch: 75% 125%;
+}
+
+@theme {
+  --font-sans: 'Mona Sans', system-ui;
+  --font-serif: 'Mona Sans', Georgia;
+
+  --color-pr0gramm-50: #fef4f2;
+  --color-pr0gramm-100: #fee7e2;
+  --color-pr0gramm-200: #fed2ca;
+  --color-pr0gramm-300: #fcb3a5;
+  --color-pr0gramm-400: #f98670;
+  --color-pr0gramm-500: #ee4d2e;
+  --color-pr0gramm-600: #dd4325;
+  --color-pr0gramm-700: #ba351b;
+  --color-pr0gramm-800: #9a2f1a;
+  --color-pr0gramm-900: #7f2d1d;
+  --color-pr0gramm-950: #45140a;
 }

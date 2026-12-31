@@ -10,7 +10,7 @@ export default {
 <template>
   <div :id="question">
     <h4
-      class="font-display block text-3xl font-medium tracking-tight text-[#f2f5f4] [text-wrap:balance] sm:text-4xl">
+      class="font-display block text-3xl font-medium tracking-tight [text-wrap:balance] text-[#f2f5f4] sm:text-4xl">
       {{ question }}
     </h4>
     <div class="mx-auto max-w-7xl text-[#f2f5f4]">

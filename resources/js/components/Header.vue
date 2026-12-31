@@ -7,7 +7,7 @@ import pr0p0llImage from '../../assets/imgs/pr0p0ll.png';
 
 <template>
   <header>
-    <div class="absolute left-0 right-0 top-2 z-40 pt-14">
+    <div class="absolute top-2 right-0 left-0 z-40 pt-14">
       <Container>
         <div class="flex items-center justify-between">
           <Link
