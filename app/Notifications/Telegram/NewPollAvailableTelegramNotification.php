@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Notifications\Telegram;
 
 use App\Models\Polls\Poll;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\Telegram\TelegramChannel;
 use NotificationChannels\Telegram\TelegramMessage;
 
@@ -46,20 +46,19 @@ class NewPollAvailableTelegramNotification extends Notification
         return TelegramMessage::create()
             ->to(config('services.telegram-bot-api.channel'))
             ->line('*📊 Neue Umfrage verfügbar!*'."\n")
-            ->line("*Titel: {$this->poll->title}*\n")
-            ->when($this->poll->description, function (TelegramMessage $message) {
-                $message->line('*Beschreibung:* '.$this->poll->description);
+            ->line('*Titel:* '.TelegramMessage::escapeLegacyMarkdown($this->poll->title)."\n")
+            ->when($this->poll->description, function (TelegramMessage $message): void {
+                $message->line('*Beschreibung:* '.TelegramMessage::escapeLegacyMarkdown(Str::limit($this->poll->description, 1000))."\n");
             })
-            ->when($this->poll->category, function (TelegramMessage $message) {
-                $message->line("*\nKategorie:* {$this->poll->category->title}");
+            ->when($this->poll->category, function (TelegramMessage $message): void {
+                $message->line('*Kategorie:* '.TelegramMessage::escapeLegacyMarkdown($this->poll->category->title)."\n");
             })
-            ->when($this->poll->not_anonymous, function (TelegramMessage $message) {
-                $pr0UserName = $this->poll->not_anonymous ? $this->poll->user->name : 'Anonym';
-                $pr0grammUserProfileUrl = 'https://pr0gramm.com/user/'.$pr0UserName;
-                $message->line("*\nBenutzer:* [$pr0UserName]($pr0grammUserProfileUrl)");
+            ->when($this->poll->not_anonymous, function (TelegramMessage $message): void {
+                $pr0UserName = $this->poll->user->name;
+                $message->line("*Benutzer:* [{$pr0UserName}](https://pr0gramm.com/user/".rawurlencode($pr0UserName).")\n");
             })
-            ->line("*\nEndet in:* ".Carbon::make($this->poll->closes_after)?->diffForHumans()."\n")
-            ->line("*\nURL:* [$url]($url)")
+            ->line('*Endet am:* '.$this->poll->closes_at?->timezone('Europe/Berlin')->format('d.m.Y H:i')." Uhr\n")
+            ->line("*URL:* [{$url}]({$url})")
             ->button('Jetzt teilnehmen', $url);
     }
 

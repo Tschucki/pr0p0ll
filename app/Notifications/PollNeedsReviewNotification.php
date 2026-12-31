@@ -6,13 +6,17 @@ namespace App\Notifications;
 
 use App\Models\Polls\Poll;
 use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-// TODO: Add ShouldQueue
-class PollNeedsReviewNotification extends Notification
+class PollNeedsReviewNotification extends Notification implements ShouldQueue
 {
     use Queueable;
+
+    public int $tries = 15;
+
+    public int $backoff = 120;
 
     private Poll $poll;
 
@@ -54,7 +58,7 @@ class PollNeedsReviewNotification extends Notification
     {
         $url = url(route('filament.pr0p0ll.resources.all-polls.view', ['record' => $this->poll->getKey()]));
 
-        return "Hallo, es würde eine neue Umfrage zur Überprüfung eingereicht. Bitte überprüfen.\n\n$url";
+        return "Hallo, es wurde eine neue Umfrage zur Überprüfung eingereicht. Bitte überprüfen.\n\n$url";
     }
 
     /**

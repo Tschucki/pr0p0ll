@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notification;
 use NotificationChannels\Discord\DiscordChannel;
 use NotificationChannels\Discord\DiscordMessage;
 
-// Benachrichtigt den Discord-Kanal, wenn eine Auswertung automatisch auf pr0gramm veröffentlicht wurde.
+// Benachrichtigt den Discord-Kanal, wenn eine Auswertung auf pr0gramm veröffentlicht wurde.
 class ResultPublishedDiscordNotification extends Notification
 {
     use Queueable;
@@ -32,7 +32,7 @@ class ResultPublishedDiscordNotification extends Notification
         $title = $this->poll->title;
         $link = $this->poll->original_content_link;
 
-        $description = "Titel: {$title}\n\nDie Auswertung dieser Umfrage wurde automatisch auf pr0gramm veröffentlicht.";
+        $description = "Titel: {$title}\n\nDie Auswertung dieser Umfrage wurde auf pr0gramm veröffentlicht.";
 
         if ($link) {
             $description .= "\n\n{$link}";
@@ -40,7 +40,7 @@ class ResultPublishedDiscordNotification extends Notification
 
         $embed = [
             'type' => 'rich',
-            'title' => '📊 Auswertung automatisch veröffentlicht',
+            'title' => '📊 Auswertung veröffentlicht',
             'description' => $description,
             'color' => 0xEE4D2E,
         ];

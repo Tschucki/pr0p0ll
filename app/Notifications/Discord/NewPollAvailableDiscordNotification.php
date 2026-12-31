@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace App\Notifications\Discord;
 
 use App\Models\Polls\Poll;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Support\Str;
 use NotificationChannels\Discord\DiscordChannel;
 use NotificationChannels\Discord\DiscordMessage;
 
@@ -43,16 +43,16 @@ class NewPollAvailableDiscordNotification extends Notification
             'record' => $this->poll,
         ]);
         $title = $this->poll->title;
-        $description = $this->poll->description ?? '';
-        $category = $this->poll->category?->title ?? '';
+        $description = Str::limit($this->poll->description ?? '–', 1500);
+        $category = $this->poll->category?->title ?? 'Allgemein';
         $user = $this->poll->not_anonymous ? $this->poll->user->name : 'Anonym';
-        $endsIn = Carbon::make($this->poll->closes_after)?->diffForHumans();
+        $endsAt = $this->poll->closes_at?->timezone('Europe/Berlin')->format('d.m.Y H:i');
 
         return DiscordMessage::create()
             ->embed([
                 'type' => 'rich',
                 'title' => '📊 Neue Umfrage verfügbar!',
-                'description' => "Titel: {$title}\n\nBeschreibung: {$description}\n\nKategorie: {$category}\n\nBenutzer: {$user}\n\nEndet in: {$endsIn}\n\n{$url}",
+                'description' => "Titel: {$title}\n\nBeschreibung: {$description}\n\nKategorie: {$category}\n\nBenutzer: {$user}\n\nEndet am: {$endsAt} Uhr\n\n{$url}",
                 'color' => 0xEE4D2E,
                 'url' => $url,
             ]);

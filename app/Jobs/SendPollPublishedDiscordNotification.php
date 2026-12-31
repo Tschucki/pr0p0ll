@@ -19,6 +19,10 @@ class SendPollPublishedDiscordNotification implements ShouldQueue
 
     private Poll $poll;
 
+    public int $tries = 15;
+
+    public int $backoff = 120;
+
     /**
      * Create a new job instance.
      */
@@ -32,6 +36,10 @@ class SendPollPublishedDiscordNotification implements ShouldQueue
      */
     public function handle(): void
     {
+        if (blank(config('services.discord.channel_id'))) {
+            return;
+        }
+
         Notification::route('discord', config('services.discord.channel_id'))->notify(new NewPollAvailableDiscordNotification($this->poll));
     }
 }

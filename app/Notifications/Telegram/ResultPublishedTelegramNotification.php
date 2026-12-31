@@ -10,7 +10,7 @@ use Illuminate\Notifications\Notification;
 use NotificationChannels\Telegram\TelegramChannel;
 use NotificationChannels\Telegram\TelegramMessage;
 
-// Benachrichtigt den Telegram-Kanal, wenn eine Auswertung automatisch auf pr0gramm veröffentlicht wurde.
+// Benachrichtigt den Telegram-Kanal, wenn eine Auswertung auf pr0gramm veröffentlicht wurde.
 class ResultPublishedTelegramNotification extends Notification
 {
     use Queueable;
@@ -31,9 +31,9 @@ class ResultPublishedTelegramNotification extends Notification
     {
         return TelegramMessage::create()
             ->to(config('services.telegram-bot-api.channel'))
-            ->line('*📊 Auswertung automatisch veröffentlicht!*'."\n")
-            ->line("*Titel: {$this->poll->title}*\n")
-            ->line('Die Auswertung dieser Umfrage wurde automatisch auf pr0gramm veröffentlicht.'."\n")
+            ->line('*📊 Auswertung veröffentlicht!*'."\n")
+            ->line('*Titel:* '.TelegramMessage::escapeLegacyMarkdown($this->poll->title)."\n")
+            ->line('Die Auswertung dieser Umfrage wurde auf pr0gramm veröffentlicht.'."\n")
             ->when(
                 $this->poll->original_content_link,
                 function (TelegramMessage $message) {
