@@ -84,7 +84,7 @@ class Answer extends Model
         $query->when($filters['max_age'] ?? null, function ($query, $max_age) {
             $query->where(function (Builder $query) use ($max_age) {
                 $query->whereHas('anonymousUser', function (Builder $query) use ($max_age) {
-                    $query->whereDate('birthday', '>', Carbon::now()->subYears($max_age));
+                    $query->whereDate('birthday', '>', Carbon::now()->subYears((int) $max_age + 1));
                 });
             });
         });

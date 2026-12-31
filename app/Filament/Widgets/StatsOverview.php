@@ -10,100 +10,95 @@ use App\Models\Question;
 use App\Models\QuestionType;
 use App\Models\User;
 use App\Services\PlausibleService;
-use Exception;
-use Filament\Notifications\Notification;
 use Filament\Widgets\StatsOverviewWidget as BaseWidget;
 use Filament\Widgets\StatsOverviewWidget\Stat;
 use Flowframe\Trend\Trend;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Number;
+use Throwable;
 
 class StatsOverview extends BaseWidget
 {
+    // Die Zahlen sind ohnehin gecacht, der Standard von 5 Sekunden erzeugt nur Last.
+    protected ?string $pollingInterval = null;
+
     protected function getStats(): array
     {
-        if (Cache::has('answers_count')) {
-            $answers = Cache::get('answers_count');
-        } else {
-            $answers = Answer::count();
-            Cache::put('answers_count', $answers, now()->addHours(12));
-        }
-
-        if (Cache::has('questions_count')) {
-            $questions = Cache::get('questions_count');
-        } else {
-            $questions = Question::count();
-            Cache::put('questions_count', $questions, now()->addHours(12));
-        }
-
-        $answerTypeCounts = QuestionType::where('disabled', false)->get()->map(function (QuestionType $type) {
-
-            $cacheKey = $type->title.'answers_count';
-            if (Cache::has($cacheKey)) {
-                $count = Cache::get($cacheKey);
-            } else {
-                $count = Answer::where('answerable_type', $type->answerType()->getMorphClass())->count();
-                Cache::put($cacheKey, $count, now()->addHours(12));
-            }
-
-            return Stat::make('Antworten '.$type->title, Number::format(number: $count, precision: 0, locale: 'de'));
-        });
-
-        try {
-            $plausible = app(PlausibleService::class);
-            $visitors = $plausible->realtime();
-
-            $aggregates = $plausible->aggregates(
-                period: 'day',
-                metrics: ['visitors'],
-            );
-            $todayVisitors = (int) ($aggregates['visitors']['value'] ?? 0);
-        } catch (Exception $e) {
-            Notification::make('plausible_error')->danger()->title('Plausible Fehler')->body('Es gab einen Fehler beim Abrufen der Besucherzahlen.')->send();
-            $visitors = 0;
-            $todayVisitors = 0;
-        }
-
-        $trends = [];
-        $trends['polls'] = Trend::query(Poll::where('approved', true))
-            ->between(
-                start: now()->startOfMonth(),
-                end: now()->endOfMonth(),
-            )
-            ->perMonth()
-            ->count()
-            ->pluck('aggregate')
-            ->toArray();
-
-        $trends['users'] = Trend::model(User::class)
-            ->between(
-                start: now()->startOfMonth(),
-                end: now()->endOfMonth(),
-            )
-            ->perMonth()
-            ->count()
-            ->pluck('aggregate')
-            ->toArray();
-
-        $trends['answers'] = Trend::model(Answer::class)
-            ->between(
-                start: now()->startOfMonth(),
-                end: now()->endOfMonth(),
-            )
-            ->perMonth()
-            ->count()
-            ->pluck('aggregate')
-            ->toArray();
+        $aCounts = Cache::remember('dashboard_counts', now()->addHour(), fn (): array => [
+            'polls' => Poll::where('approved', true)->count(),
+            'users' => User::count(),
+            'answers' => Answer::count(),
+            'questions' => Question::count(),
+            'types' => QuestionType::active()->get()->map(fn (QuestionType $type): array => [
+                'title' => $type->title,
+                'count' => Answer::where('answerable_type', $type->answerType()->getMorphClass())->count(),
+            ])->all(),
+            'trends' => [
+                'polls' => $this->monthlyTrend(Poll::where('approved', true)),
+                'users' => $this->monthlyTrend(User::query()),
+                'answers' => $this->monthlyTrend(Answer::query()),
+            ],
+        ]);
 
         return [
-            Stat::make('Umfragen', Number::format(number: Poll::where('approved', true)->count(), precision: 0, locale: 'de'))->chart($trends['polls'])->chartColor('primary'),
-            Stat::make('Benutzer', Number::format(number: User::count(), precision: 0, locale: 'de'))->chart($trends['users'])->chartColor('primary'),
-            Stat::make('Antworten', Number::format(number: $answers, precision: 0, locale: 'de'))->chart($trends['answers'])->chartColor('primary'),
-            Stat::make('Fragen', Number::format(number: $questions, precision: 0, locale: 'de')),
-            Stat::make('Aktuelle Besucher', Number::format(number: $visitors, precision: 0, locale: 'de')),
-            Stat::make('Heutige Besucher', Number::format(number: $todayVisitors, precision: 0, locale: 'de')),
-            ...$answerTypeCounts,
+            Stat::make('Umfragen', $this->format($aCounts['polls']))->chart($aCounts['trends']['polls'])->chartColor('primary'),
+            Stat::make('Benutzer', $this->format($aCounts['users']))->chart($aCounts['trends']['users'])->chartColor('primary'),
+            Stat::make('Antworten', $this->format($aCounts['answers']))->chart($aCounts['trends']['answers'])->chartColor('primary'),
+            Stat::make('Fragen', $this->format($aCounts['questions'])),
+            ...$this->getVisitorStats(),
+            ...array_map(fn (array $aType): Stat => Stat::make('Antworten '.$aType['title'], $this->format($aType['count'])), $aCounts['types']),
             Stat::make('Noch eine Idee?', 'Schreib mir!')->url('https://pr0gramm.com/inbox/messages/PimmelmannJones')->openUrlInNewTab(),
         ];
+    }
+
+    /**
+     * Ist Plausible nicht erreichbar, fehlen die Besucherzahlen einfach. Der Fehlschlag wird mitgecacht, damit nicht
+     * jeder Dashboard-Aufruf auf den Timeout wartet.
+     *
+     * @return array<int, Stat>
+     */
+    private function getVisitorStats(): array
+    {
+        $aVisitors = Cache::remember('dashboard_visitors', now()->addMinute(), function (): array {
+            try {
+                $plausible = app(PlausibleService::class);
+                $aAggregates = $plausible->aggregates(period: 'day', metrics: ['visitors']);
+
+                return [
+                    'Aktuelle Besucher' => $plausible->realtime(),
+                    'Heutige Besucher' => (int) ($aAggregates['visitors']['value'] ?? 0),
+                ];
+            } catch (Throwable $exception) {
+                Log::warning('Plausible nicht erreichbar.', ['message' => $exception->getMessage()]);
+
+                return [];
+            }
+        });
+
+        return collect($aVisitors)
+            ->map(fn (int $count, string $label): Stat => Stat::make($label, $this->format($count)))
+            ->values()
+            ->all();
+    }
+
+    /**
+     * @return array<int, int>
+     */
+    private function monthlyTrend(Builder $query): array
+    {
+        return Trend::query($query)
+            ->between(start: now()->subMonths(11)->startOfMonth(), end: now()->endOfMonth())
+            ->perMonth()
+            ->count()
+            ->pluck('aggregate')
+            ->map(fn (mixed $count): int => (int) $count)
+            ->all();
+    }
+
+    private function format(int $number): string
+    {
+        return (string) Number::format(number: $number, precision: 0, locale: 'de');
     }
 }

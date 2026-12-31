@@ -8,6 +8,7 @@ use App\Models\Answer;
 use Filament\Actions\Exports\ExportColumn;
 use Filament\Actions\Exports\Exporter;
 use Filament\Actions\Exports\Models\Export;
+use Illuminate\Support\Number;
 
 class AnswerExporter extends Exporter
 {
@@ -38,12 +39,17 @@ class AnswerExporter extends Exporter
 
     public static function getCompletedNotificationBody(Export $export): string
     {
-        $body = 'Dein Poll Export ist abgeschlossen. '.number_format($export->successful_rows).' '.str('row')->plural($export->successful_rows).' exportiert.';
+        $body = 'Dein Export ist abgeschlossen. '.self::formatRows($export->successful_rows).' exportiert.';
 
         if ($failedRowsCount = $export->getFailedRowsCount()) {
-            $body .= ' '.number_format($failedRowsCount).' '.str('row')->plural($failedRowsCount).' konnte nicht exportiert werden.';
+            $body .= ' '.self::formatRows($failedRowsCount).' nicht exportiert.';
         }
 
         return $body;
+    }
+
+    private static function formatRows(int $count): string
+    {
+        return Number::format($count, locale: 'de').' '.($count === 1 ? 'Zeile' : 'Zeilen');
     }
 }

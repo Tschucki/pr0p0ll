@@ -12,8 +12,10 @@ use App\Models\NotificationType;
 use App\Models\User;
 use App\Services\ImpersonationService;
 use Auth;
+use BackedEnum;
 use DanHarrin\LivewireRateLimiting\Exceptions\TooManyRequestsException;
 use DanHarrin\LivewireRateLimiting\WithRateLimiting;
+use DateTimeInterface;
 use Exception;
 use Filament\Actions\Action;
 use Filament\Auth\Notifications\VerifyEmail;
@@ -35,6 +37,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
+use Filament\Support\Facades\FilamentTimezone;
 use Illuminate\Support\Carbon;
 
 class UserSettingsPage extends Page implements HasForms
@@ -44,7 +47,7 @@ class UserSettingsPage extends Page implements HasForms
 
     public ?array $data = [];
 
-    protected static string|\BackedEnum|null $navigationIcon = 'heroicon-o-cog';
+    protected static string|BackedEnum|null $navigationIcon = 'heroicon-o-cog';
 
     protected static ?int $navigationSort = 100;
 
@@ -101,12 +104,17 @@ class UserSettingsPage extends Page implements HasForms
 
                 $user = Auth::user();
 
-                if ($user) {
-                    $user->delete();
-                } else {
+                if ($user === null) {
                     throw new Halt;
                 }
 
+                // Reihenfolge wichtig: logout() speichert den User (Remember-Token) und würde ihn nach dem Löschen neu anlegen.
+                Filament::auth()->logout();
+                $user->delete();
+                session()->invalidate();
+                session()->regenerateToken();
+
+                $this->redirect('/');
             })->label('Account löschen')->color('danger'),
             Action::make('support')
                 ->url(self::$discordSupportUrl)->openUrlInNewTab()->label('Ich brauche Hilfe!'),
@@ -153,18 +161,16 @@ class UserSettingsPage extends Page implements HasForms
                         Placeholder::make('next_change')
                             ->hiddenLabel()
                             ->content(function (): string {
-                                $dLastChange = Carbon::make(Auth::user()->last_data_change);
-
-                                if ($dLastChange === null || $dLastChange->addMonths(2)->isPast()) {
+                                if (Auth::user()->canUpdateDemographicData()) {
                                     return 'Nächste Änderung möglich: sofort';
                                 }
 
-                                $dNextChange = $dLastChange->addMonths(2);
+                                $dNextChange = Carbon::make(Auth::user()->last_data_change)->addMonths(2);
 
                                 return sprintf(
-                                    'Nächste Änderung möglich in %d Tagen (%s Uhr)',
-                                    $dNextChange->diffInDays(),
-                                    $dNextChange->format('d.m.Y H:i'),
+                                    'Nächste Änderung möglich %s (%s Uhr)',
+                                    $dNextChange->diffForHumans(),
+                                    $dNextChange->timezone(FilamentTimezone::get())->format('d.m.Y H:i'),
                                 );
                             }),
                     ]),
@@ -237,26 +243,23 @@ class UserSettingsPage extends Page implements HasForms
             }
 
             $data = $this->form->getState();
-            $aOriginalDemographicData = $user->getDemographicData();
-            ksort($aOriginalDemographicData);
-            $demoGraphicDataKeys = array_keys($aOriginalDemographicData);
-            $demographicData = array_filter($data, static fn ($key) => in_array($key, $demoGraphicDataKeys, true), ARRAY_FILTER_USE_KEY);
-            ksort($demographicData);
+            $aOriginalDemographicData = $this->normalizeDemographicData($user->getDemographicData());
+            // Deaktivierte Felder fehlen im State und gelten deshalb als unverändert.
+            $aDemographicData = $this->normalizeDemographicData(array_intersect_key($data, $aOriginalDemographicData));
 
-            if ($user->last_data_change === null || Carbon::make($user->last_data_change)->addMonths(2)->isPast()) {
-                // Check if dirty ignore array order and compare
-                if ($aOriginalDemographicData !== $demographicData) {
-                    if (ImpersonationService::isImpersonating()) {
-                        Notification::make()->danger()->title('Nicht möglich')->body('Demografische Daten können während einer Impersonation nicht geändert werden.')->send();
+            if ($user->canUpdateDemographicData() && array_diff_assoc($aDemographicData, $aOriginalDemographicData) !== []) {
+                if (ImpersonationService::isImpersonating()) {
+                    Notification::make()->danger()->title('Nicht möglich')->body('Demografische Daten können während einer Impersonation nicht geändert werden.')->send();
 
-                        return;
-                    }
-
-                    $user->update($demographicData);
-                    $user->update([
-                        'last_data_change' => Carbon::now(),
-                    ]);
+                    return;
                 }
+
+                $user->update([
+                    ...$aDemographicData,
+                    // Die Spalte ist nicht nullable.
+                    'gender' => $aDemographicData['gender'] ?? User::GENDER_UNKNOWN,
+                    'last_data_change' => Carbon::now(),
+                ]);
             }
             if ($user->email !== $data['email']) {
                 $user->update([
@@ -275,11 +278,26 @@ class UserSettingsPage extends Page implements HasForms
             }
 
             // Update notification settings
-            $user->updateNotificationSettings($data['notification_settings']);
+            $user->updateNotificationSettings($data['notification_settings'] ?? []);
             Notification::make('saved_successfully')->success()->title('Erfolgreich gespeichert')->send();
         } catch (Halt $exception) {
             return;
         }
+    }
+
+    /**
+     * Formular (Enums, Datums-Strings) und Model (Strings, Carbon) liefern unterschiedliche Typen für dieselben Werte.
+     *
+     * @return array<string, ?string>
+     */
+    private function normalizeDemographicData(array $aData): array
+    {
+        return array_map(static fn (mixed $value): ?string => match (true) {
+            blank($value), $value === User::GENDER_UNKNOWN => null,
+            $value instanceof BackedEnum => (string) $value->value,
+            $value instanceof DateTimeInterface => $value->format('Y-m-d'),
+            default => (string) $value,
+        }, $aData);
     }
 
     /**

@@ -4,14 +4,12 @@ declare(strict_types=1);
 
 namespace App\Filament\Resources;
 
-use App\Enums\Gender;
-use App\Enums\Nationality;
 use App\Filament\Pages\PollResults;
 use App\Filament\Pages\Pr0PostCreator;
 use App\Filament\Resources\PublicPollsResource\Pages\ListPublicPolls;
 use App\Filament\Resources\PublicPollsResource\Pages\PollParticipation;
 use App\Models\Polls\PublicPoll;
-use Carbon\Carbon;
+use App\Services\TargetGroupService;
 use Filament\Actions\Action;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Pages\Page;
@@ -27,9 +25,10 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Grouping\Group;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Number;
+use Illuminate\Support\Str;
 
 class PublicPollsResource extends Resource
 {
@@ -91,13 +90,13 @@ class PublicPollsResource extends Resource
                             ->color('gray')
                             ->grow(false)
                             ->counts('participants'),
-                        TextColumn::make('closes_after')
+                        TextColumn::make('closes_at')
                             ->label('Endet')
                             ->icon('heroicon-o-clock')
                             ->color('gray')
                             ->state(fn (PublicPoll $record): string => $record->hasEnded()
                                 ? 'Geschlossen'
-                                : Carbon::make($record->published_at)?->add($record->closes_after)->diffForHumans()),
+                                : $record->closes_at->diffForHumans()),
                     ]),
 
                     Split::make([
@@ -105,16 +104,16 @@ class PublicPollsResource extends Resource
                             ->label('Zielgruppe')
                             ->badge()
                             ->grow(false)
-                            ->icon(fn (PublicPoll $record): string => $record->userIsWithinTargetGroup(Auth::user()) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
-                            ->color(fn (PublicPoll $record): string => $record->userIsWithinTargetGroup(Auth::user()) ? 'success' : 'danger')
-                            ->state(fn (PublicPoll $record): string => $record->userIsWithinTargetGroup(Auth::user()) ? 'In Zielgruppe' : 'Außerhalb Zielgruppe'),
+                            ->state(fn (PublicPoll $record): string => $record->userIsWithinTargetGroup(Auth::user()) ? 'In Zielgruppe' : 'Außerhalb Zielgruppe')
+                            ->icon(fn (string $state): string => $state === 'In Zielgruppe' ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                            ->color(fn (string $state): string => $state === 'In Zielgruppe' ? 'success' : 'danger'),
                         TextColumn::make('participated')
                             ->label('Teilnahme')
                             ->badge()
                             ->grow(false)
-                            ->icon(fn (PublicPoll $record): string => $record->userParticipated(Auth::user()) ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
-                            ->color(fn (PublicPoll $record): string => $record->userParticipated(Auth::user()) ? 'success' : 'gray')
-                            ->state(fn (PublicPoll $record): string => $record->userParticipated(Auth::user()) ? 'Teilgenommen' : 'Noch nicht'),
+                            ->state(fn (PublicPoll $record): string => $record->has_participated ? 'Teilgenommen' : 'Noch nicht')
+                            ->icon(fn (PublicPoll $record): string => $record->has_participated ? 'heroicon-o-check-circle' : 'heroicon-o-x-circle')
+                            ->color(fn (PublicPoll $record): string => $record->has_participated ? 'success' : 'gray'),
                     ]),
                 ])->space(2),
             ])
@@ -125,24 +124,27 @@ class PublicPollsResource extends Resource
             ->emptyStateDescription('Es gibt aktuell keine Umfragen, die deine Kriterien erfüllen.')
             ->emptyStateIcon('heroicon-o-clipboard-document-check')
             ->recordActions([
-                Action::make('target_group')->visible(fn (PublicPoll $record) => $record->target_group !== null)->schema(function (PublicPoll $record) {
-
-                    return [
-                        Grid::make()->schema([
-                            TextEntry::make('min_age')->label('Mindestalter')->state($record->target_group[0]['data']['min_age'] ?? 'Egal'),
-                            TextEntry::make('max_age')->label('Höchstalter')->state($record->target_group[0]['data']['max_age'] ?? 'Egal'),
-                            TextEntry::make('nationality')->label('Nationalität')->state(isset($record->target_group[0]['data']['nationality']) ? collect($record->target_group[0]['data']['nationality'])->filter(fn ($n) => $n !== null)->map(fn (string $n) => Nationality::from($n)->getLabel())->implode(', ') : 'Egal'),
-                            TextEntry::make('gender')->label('Geschlecht')->state(isset($record->target_group[0]['data']['gender']) ? Gender::from($record->target_group[0]['data']['gender'])->getLabel() : 'Egal'),
-                        ]),
-                    ];
-                })->modalSubmitAction(false)->button()->label('Zielgruppe')->modalHeading('Zielgruppe'),
+                Action::make('target_group')
+                    ->visible(fn (PublicPoll $record): bool => TargetGroupService::describe($record->target_group ?? []) !== [])
+                    ->schema(fn (PublicPoll $record): array => [
+                        Grid::make()->schema(
+                            collect(TargetGroupService::describe($record->target_group ?? []))
+                                ->map(fn (string $value, string $label): TextEntry => TextEntry::make(Str::slug($label))->label($label)->state($value))
+                                ->values()
+                                ->all()
+                        ),
+                    ])
+                    ->modalSubmitAction(false)
+                    ->button()
+                    ->label('Zielgruppe')
+                    ->modalHeading('Zielgruppe'),
                 Action::make('results')->button()->label('Ergebnisse ansehen')->url(fn (PublicPoll $record) => route('filament.pr0p0ll.resources.umfragen.results', ['record' => $record]))->visible(fn (PublicPoll $record) => $record->resultsArePublic() || Auth::user()?->isAdmin()),
                 Action::make('participate')
                     ->icon('heroicon-o-plus-circle')
                     ->button()
                     ->label('Teilnehmen')
                     ->url(fn (PublicPoll $record): string => route('filament.pr0p0ll.resources.umfragen.teilnehmen', ['record' => $record]))
-                    ->disabled(fn (PublicPoll $record) => $record->userParticipated(Auth::user()) || ! $record->userIsWithinTargetGroup(Auth::user()) || $record->hasEnded()),
+                    ->disabled(fn (PublicPoll $record) => $record->has_participated || ! $record->userIsWithinTargetGroup(Auth::user()) || $record->hasEnded()),
             ])
             ->filters([
                 SelectFilter::make('in_target_group')
@@ -153,14 +155,16 @@ class PublicPollsResource extends Resource
                     ])
                     ->default(fn (Page $livewire) => $livewire->activeTab === 'offene-umfragen' ? '1' : null)
                     ->query(function (Builder $query, $data) {
-                        if ($data['value'] === '1') {
-                            $pollIdsWithinTargetGroup = PublicPoll::all()->filter(fn ($poll) => $poll->userIsWithinTargetGroup(Auth::user()) === true)->pluck('id');
-                            $query->whereIn('id', $pollIdsWithinTargetGroup);
+                        if (blank($data['value'])) {
+                            return;
                         }
-                        if ($data['value'] === '0') {
-                            $pollIdsWithinTargetGroup = PublicPoll::all()->filter(fn ($poll) => $poll->userIsWithinTargetGroup(Auth::user()) === false)->pluck('id');
-                            $query->whereIn('id', $pollIdsWithinTargetGroup);
-                        }
+
+                        $aPollIds = PublicPoll::query()
+                            ->get(['id', 'target_group'])
+                            ->filter(fn (PublicPoll $poll): bool => $poll->userIsWithinTargetGroup(Auth::user()) === ($data['value'] === '1'))
+                            ->modelKeys();
+
+                        $query->whereIn('id', $aPollIds);
                     }),
             ])
             ->toolbarActions([])
@@ -169,7 +173,8 @@ class PublicPollsResource extends Resource
                     ->where('visible_to_public', true)
                     ->where('approved', true)
                     ->where('in_review', false)
-                    ->withoutGlobalScope(SoftDeletingScope::class)
+                    ->with(['user', 'category'])
+                    ->withExists(['participants as has_participated' => fn (Builder $query) => $query->where('participant_id', Auth::id())])
             )
             ->paginated([10, 25, 50]);
     }
@@ -183,21 +188,29 @@ class PublicPollsResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        // TODO: Add Cache
-        $notParticipatedPolls = PublicPoll::whereDoesntHave('participants', static function (Builder $query) {
-            $query->where('participant_id', Auth::id());
-        })
-            ->where('original_content_link', null)
+        return (string) Number::abbreviate(self::getOpenPollsForUser()->count());
+    }
+
+    /**
+     * Offene Umfragen der eigenen Zielgruppe, an denen noch nicht teilgenommen wurde. Bald endende zuerst.
+     *
+     * @return Collection<int, PublicPoll>
+     */
+    public static function getOpenPollsForUser(): Collection
+    {
+        $userId = Auth::id();
+
+        // Navigation, Tabs und Widgets fragen dieselbe Liste pro Request mehrfach ab.
+        return once(fn (): Collection => PublicPoll::query()
+            ->whereDoesntHave('participants', fn (Builder $query) => $query->where('participant_id', $userId))
             ->where('visible_to_public', true)
             ->where('approved', true)
             ->where('in_review', false)
             ->where('closes_at', '>', now())
-            ->withoutGlobalScope(SoftDeletingScope::class)
-            ->get();
-
-        $inTargetGroup = $notParticipatedPolls->filter(fn (PublicPoll $record) => $record->userIsWithinTargetGroup(Auth::user()));
-
-        return Number::abbreviate($inTargetGroup->count());
+            ->orderBy('closes_at')
+            ->get()
+            ->filter(fn (PublicPoll $poll): bool => $poll->userIsWithinTargetGroup(Auth::user()))
+            ->values());
     }
 
     public static function canViewResults(PublicPoll $poll): bool
