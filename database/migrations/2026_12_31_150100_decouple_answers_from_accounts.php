@@ -12,11 +12,16 @@ use App\Models\AnswerTypes\SingleOptionAnswer;
 use App\Models\AnswerTypes\TextAnswer;
 use App\Models\AnswerTypes\TimeAnswer;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 // Entfernt aus dem Altbestand alles, worüber sich Antworten einem Account zuordnen lassen: gemeinsames Profil mit
 // Freitexten, volles Geburtsdatum, genaue Zeitstempel und die gemeinsame Reihenfolge der IDs. Gemischt wird nur die
-// Account-Seite (Teilnahmen und Freitexte), das genügt und spart das Umnummerieren aller Antworten. Gewollt nicht umkehrbar.
+// Account-Seite (Teilnahmen und Freitexte), das genügt und spart das Umnummerieren aller Antworten.
+//
+// Der alte Stand liegt danach vollständig in den Tabellen anonymity_backup_*. Sie enthalten die alten Verknüpfungen
+// weiterhin und müssen gelöscht werden, sobald die Ergebnisse geprüft sind.
 return new class extends Migration
 {
     // Gleicher Wertebereich wie App\Models\Concerns\HasRandomId. RAND() allein liefert nur rund 30 Bit.
@@ -24,6 +29,8 @@ return new class extends Migration
 
     // Profile ab dieser ID stammen schon vom neuen Code (Teilnahmen während des Deployments) und sind bereits getrennt.
     private const int FIRST_RANDOM_ID = 1073741824;
+
+    private const string BACKUP_PREFIX = 'anonymity_backup_';
 
     private const array ANSWER_TYPES = [
         BoolAnswer::class,
@@ -39,7 +46,22 @@ return new class extends Migration
 
     public function up(): void
     {
+        if (DB::table('anonymous_users')->doesntExist()) {
+            return;
+        }
+
+        // CREATE TABLE committet implizit, muss also vor der Transaktion passieren.
+        foreach ($this->backedUpTables() as $table) {
+            DB::statement('CREATE TABLE IF NOT EXISTS '.self::BACKUP_PREFIX."{$table} LIKE {$table}");
+        }
+
+        // Backup und Umbau werden gemeinsam committet. Ein gefülltes Backup heißt also, dass der Umbau schon durch ist.
+        if (DB::table(self::BACKUP_PREFIX.'anonymous_users')->exists()) {
+            return;
+        }
+
         DB::transaction(function (): void {
+            $this->backUp();
             $aBefore = $this->fingerprint();
 
             $this->linkProfilesToPolls();
@@ -56,7 +78,65 @@ return new class extends Migration
 
     public function down(): void
     {
-        // Die entfernten Verknüpfungen lassen sich nicht wiederherstellen.
+        if (! Schema::hasTable(self::BACKUP_PREFIX.'anonymous_users')) {
+            return;
+        }
+
+        if ($this->participationsChangedSinceBackup()) {
+            throw new RuntimeException('Seit dem Backup haben sich Teilnahmen geändert, sie gingen beim Zurückrollen verloren. Der alte Stand liegt in den Tabellen '.self::BACKUP_PREFIX.'*.');
+        }
+
+        Schema::withoutForeignKeyConstraints(fn () => DB::transaction(function (): void {
+            foreach (array_diff($this->backedUpTables(), ['polls']) as $table) {
+                DB::table($table)->delete();
+                DB::statement("INSERT INTO {$table} SELECT * FROM ".self::BACKUP_PREFIX.$table);
+            }
+
+            DB::statement('UPDATE polls JOIN '.self::BACKUP_PREFIX.'polls AS backup ON backup.id = polls.id
+                SET polls.result_post_config = backup.result_post_config');
+        }));
+
+        foreach ($this->backedUpTables() as $table) {
+            Schema::drop(self::BACKUP_PREFIX.$table);
+        }
+    }
+
+    /**
+     * Teilnahmen zuerst: In dieser Reihenfolge schreibt auch PollParticipationService, das vermeidet Deadlocks.
+     *
+     * @return array<int, string>
+     */
+    private function backedUpTables(): array
+    {
+        return [
+            'participants_2_polls',
+            'anonymous_users',
+            ...array_map(fn (string $type): string => (new $type)->getTable(), self::ANSWER_TYPES),
+            'answers',
+            'polls',
+        ];
+    }
+
+    // INSERT ... SELECT sperrt die Quelltabellen bis zum Commit, während des Umbaus kommt also nichts Neues dazu.
+    private function backUp(): void
+    {
+        foreach ($this->backedUpTables() as $table) {
+            DB::statement('INSERT INTO '.self::BACKUP_PREFIX."{$table} SELECT * FROM {$table}");
+        }
+    }
+
+    private function participationsChangedSinceBackup(): bool
+    {
+        $backup = self::BACKUP_PREFIX.'participants_2_polls';
+        $unchanged = DB::table('participants_2_polls')
+            ->join($backup, fn (JoinClause $join): JoinClause => $join
+                ->on($backup.'.participant_id', '=', 'participants_2_polls.participant_id')
+                ->on($backup.'.poll_id', '=', 'participants_2_polls.poll_id'))
+            ->count();
+
+        return $unchanged !== DB::table($backup)->count()
+            || $unchanged !== DB::table('participants_2_polls')->count()
+            || DB::table('answers')->count() !== DB::table(self::BACKUP_PREFIX.'answers')->count();
     }
 
     private function linkProfilesToPolls(): void

@@ -6,6 +6,7 @@ use App\Filament\Exports\AnswerExporter;
 use App\Models\AnonymousUser;
 use App\Models\Answer;
 use App\Models\AnswerTypes\TextAnswer;
+use App\Models\Polls\MyPoll;
 use App\Models\Polls\PublicPoll;
 use App\Models\Question;
 use App\Models\User;
@@ -14,7 +15,57 @@ use App\Services\PollParticipationService;
 use App\Services\PollResultService;
 use App\Support\ResultPostConfig;
 use Filament\Actions\Exports\Models\Export;
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Foundation\Testing\RefreshDatabaseState;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
+
+// Altbestand: ein gemeinsames Profil je Teilnahme, volles Geburtsdatum, sekundengenaue Zeitstempel, fortlaufende IDs.
+function insertLegacyAnswers(MyPoll $poll, User $user, array $aQuestions): void
+{
+    // Die Migration legt Backup-Tabellen an, was jede Transaktion committet. Deshalb läuft der Test ohne die übliche
+    // Transaktion und die Datenbank wird für den nächsten Test neu aufgebaut.
+    RefreshDatabaseState::$migrated = false;
+    DB::commit();
+
+    $aTextIds = [];
+    foreach ([['Foo', 'A', true], ['foo', 'B', false], [null, 'B', null], ['Nur Text', null, null]] as $index => [$text, $radio, $toggle]) {
+        $aStamps = ['created_at' => '2025-03-1'.$index.' 08:15:42', 'updated_at' => '2025-03-1'.$index.' 08:15:42'];
+        DB::table('anonymous_users')->insert(['id' => $index + 1, 'birthday' => '1990-06-20', 'nationality' => 'germany', 'gender' => $index === 0 ? 'M' : 'F', 'region' => 'bavaria', ...$aStamps]);
+
+        foreach (['text' => $text, 'radio' => $radio, 'toggle' => $toggle] as $name => $value) {
+            if ($value === null) {
+                continue;
+            }
+            $type = $aQuestions[$name]->answerType();
+            DB::table($type->getTable())->insert(['id' => $index + 1, 'answer_value' => $value, ...$aStamps]);
+            $id = count($aTextIds) * 10 + ['text' => 1, 'radio' => 2, 'toggle' => 3][$name] + $index * 100;
+            DB::table('answers')->insert([
+                'id' => $id, 'poll_id' => $poll->getKey(), 'question_id' => $aQuestions[$name]->getKey(),
+                'user_id' => $name === 'text' ? $user->getKey() : null, 'anonymous_user_id' => $index + 1,
+                'answerable_type' => $type::class, 'answerable_id' => $index + 1, ...$aStamps,
+            ]);
+            if ($name === 'text') {
+                $aTextIds[] = $id;
+            }
+        }
+    }
+    // Für den Post ist nur "foo" abgewählt.
+    $poll->update(['result_post_config' => ['questions' => [$aQuestions['text']->getKey() => ['answers' => [$aTextIds[0] => true, $aTextIds[1] => false, $aTextIds[2] => true]]]]]);
+    $poll->participants()->attach($user->getKey(), ['rating' => 5, 'created_at' => '2025-03-10 08:15:42']);
+}
+
+function anonymityMigration(): Migration
+{
+    return require database_path('migrations/2026_12_31_150100_decouple_answers_from_accounts.php');
+}
+
+function dumpAnswerTables(string $prefix = ''): array
+{
+    return collect(['participants_2_polls', 'anonymous_users', 'text_answers', 'single_option_answers', 'bool_answers', 'answers', 'polls'])
+        ->mapWithKeys(fn (string $table): array => [$table => DB::table($prefix.$table)->orderBy('id')->get()->map(fn (object $row): array => (array) $row)->all()])
+        ->all();
+}
 
 beforeEach(function (): void {
     $this->travelTo('2026-06-17 14:35:12');
@@ -81,40 +132,15 @@ it('exportiert Freitexte ohne Teilnehmerdaten', function (): void {
 });
 
 it('entkoppelt den Altbestand, ohne Ergebnisse zu verändern', function (): void {
-    // Altbestand: ein gemeinsames Profil je Teilnahme, volles Geburtsdatum, sekundengenaue Zeitstempel, fortlaufende IDs.
-    $aTextIds = [];
-    foreach ([['Foo', 'A', true], ['foo', 'B', false], [null, 'B', null], ['Nur Text', null, null]] as $index => [$text, $radio, $toggle]) {
-        $aStamps = ['created_at' => '2025-03-1'.$index.' 08:15:42', 'updated_at' => '2025-03-1'.$index.' 08:15:42'];
-        DB::table('anonymous_users')->insert(['id' => $index + 1, 'birthday' => '1990-06-20', 'nationality' => 'germany', 'gender' => $index === 0 ? 'M' : 'F', 'region' => 'bavaria', ...$aStamps]);
+    insertLegacyAnswers($this->poll, $this->user, ['text' => $this->text, 'radio' => $this->radio, 'toggle' => $this->toggle]);
 
-        foreach (['text' => $text, 'radio' => $radio, 'toggle' => $toggle] as $name => $value) {
-            if ($value === null) {
-                continue;
-            }
-            $type = $this->{$name}->answerType();
-            DB::table($type->getTable())->insert(['id' => $index + 1, 'answer_value' => $value, ...$aStamps]);
-            $id = count($aTextIds) * 10 + ['text' => 1, 'radio' => 2, 'toggle' => 3][$name] + $index * 100;
-            DB::table('answers')->insert([
-                'id' => $id, 'poll_id' => $this->poll->getKey(), 'question_id' => $this->{$name}->getKey(),
-                'user_id' => $name === 'text' ? $this->user->getKey() : null, 'anonymous_user_id' => $index + 1,
-                'answerable_type' => $type::class, 'answerable_id' => $index + 1, ...$aStamps,
-            ]);
-            if ($name === 'text') {
-                $aTextIds[] = $id;
-            }
-        }
-    }
     // Freitext-IDs ändern sich absichtlich, verglichen werden nur die Inhalte.
     $results = fn (array $aFilters = []): array => collect((new PollResultService($this->poll->fresh(), $aFilters))->getQuestionResults())
         ->map(fn (array $aResult): array => [...$aResult, 'textAnswers' => collect($aResult['textAnswers'] ?? [])->pluck('value')->sort()->values()->all()])
         ->all();
     $aBefore = [$results(), $results(['gender' => 'M']), $results(['min_age' => 36])];
 
-    // Für den Post ist nur "foo" abgewählt.
-    $this->poll->update(['result_post_config' => ['questions' => [$this->text->getKey() => ['answers' => [$aTextIds[0] => true, $aTextIds[1] => false, $aTextIds[2] => true]]]]]);
-    $this->poll->participants()->attach($this->user->getKey(), ['rating' => 5, 'created_at' => '2025-03-10 08:15:42']);
-
-    (require database_path('migrations/2026_12_31_150100_decouple_answers_from_accounts.php'))->up();
+    anonymityMigration()->up();
 
     $config = ResultPostConfig::fromArray($this->poll->fresh()->result_post_config, $this->poll->fresh());
     $textProfiles = Answer::where('answerable_type', TextAnswer::class)->pluck('anonymous_user_id');
@@ -134,4 +160,37 @@ it('entkoppelt den Altbestand, ohne Ergebnisse zu verändern', function (): void
         ->and(Answer::distinct()->pluck('created_at')->map->toDateTimeString()->all())->toBe(['2025-03-01 00:00:00'])
         ->and(AnonymousUser::distinct()->pluck('birthday')->map->toDateString()->all())->toBe(['1991-03-01'])
         ->and(DB::table('anonymous_users')->whereNotNull('created_at')->exists())->toBeFalse();
+});
+
+it('sichert den alten Stand und stellt ihn beim Zurückrollen wieder her', function (): void {
+    insertLegacyAnswers($this->poll, $this->user, ['text' => $this->text, 'radio' => $this->radio, 'toggle' => $this->toggle]);
+    $aLegacy = dumpAnswerTables();
+    $participation = ['participant_id' => User::factory()->create()->getKey(), 'poll_id' => $this->poll->getKey()];
+
+    anonymityMigration()->up();
+    $aMigrated = dumpAnswerTables();
+
+    // Ein zweiter Lauf darf das Backup nicht mit den umgebauten Daten überschreiben.
+    anonymityMigration()->up();
+
+    expect($aMigrated)->not->toEqual($aLegacy)
+        ->and(dumpAnswerTables())->toEqual($aMigrated)
+        ->and(dumpAnswerTables('anonymity_backup_'))->toEqual($aLegacy);
+
+    // Neue Teilnahmen dürfen beim Zurückrollen nicht verloren gehen.
+    DB::table('participants_2_polls')->insert($participation);
+    expect(fn () => anonymityMigration()->down())->toThrow(RuntimeException::class, 'Seit dem Backup')
+        ->and(Schema::hasTable('anonymity_backup_answers'))->toBeTrue();
+    DB::table('participants_2_polls')->where($participation)->delete();
+
+    anonymityMigration()->down();
+
+    expect(dumpAnswerTables())->toEqual($aLegacy)
+        ->and(Schema::hasTable('anonymity_backup_answers'))->toBeFalse();
+});
+
+it('legt ohne Altbestand kein Backup an', function (): void {
+    anonymityMigration()->up();
+
+    expect(Schema::hasTable('anonymity_backup_answers'))->toBeFalse();
 });
