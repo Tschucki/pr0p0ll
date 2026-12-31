@@ -150,10 +150,10 @@ class MyPollResource extends Resource
                                             return $questionType->title;
                                         }
 
-                                        return $state['title'] ? $state['title'].' - '.$questionType->title : $questionType->title;
+                                        return filled($state['title'] ?? null) ? $state['title'].' - '.$questionType->title : $questionType->title;
                                     });
                                 })->toArray();
-                            })->reorderable(false)->collapsible()->collapsed(fn (MyPoll $record): MyPoll => $record)->reactive()->live(true)->blockNumbers(false),
+                            })->reorderable(false)->collapsible()->collapsed(fn (?MyPoll $record): bool => $record !== null)->reactive()->live(true)->blockNumbers(false),
                     ]),
                 ])->columnSpanFull(),
             ]);
